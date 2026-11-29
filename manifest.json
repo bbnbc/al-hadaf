@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "com.snai.daf-opener",
+  "name": "על הדף",
+  "version": "1.20.17",
+  "description": "הקלד מסכת ודף והתוסף יפתח את המפרשים על הדף המבוקש ",
+  "author": "בית היוצר",
+  "stability": "stable",
+  "homepage": "https://otzaria.org/forum",
+  "entrypoint": "index.html",
+  "minAppVersion": "0.9.97",
+  "sdkVersion": "1.x",
+  "permissions": [
+    "app.info.read",
+    "library.books.read",
+    "library.content.read",
+    "library.links.read",
+    "reader.open",
+    "ui.feedback",
+    "plugin.storage.read",
+    "plugin.storage.write",
+    "events.subscribe:theme.changed",
+    "notifications.send"
+  ],
+  "network": {
+    "enabled": false,
+    "allowlist": []
+  },
+  "contributes": {
+    "toolTab": {
+      "title": "על הדף",
+      "order": 100,
+      "defaultPinned": true,
+      "iconName": "book_open_tzurat_hadaf_24_regular"
+    }
+  }
+}

@@ -1,0 +1,3199 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>על הדף</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--color-primary:#6750A4;--color-on-primary:#FFFFFF;--color-secondary:#625B71;--color-on-secondary:#FFFFFF;
+--color-secondary-container:#E8DEF8;--color-on-secondary-container:#1D192B;
+--color-surface:#FFFBFE;--color-on-surface:#1C1B1F;--color-on-surface-variant:#49454F;
+--color-surface-container-low:#F7F2FA;--color-surface-container-high:#ECE6F0;--color-surface-container-highest:#E6E0E9;
+--color-error:#B3261E;--color-on-error:#FFFFFF;--color-outline:#79747E;
+--tint:color-mix(in srgb,var(--color-primary) 7%,transparent);
+--subtle:color-mix(in srgb,var(--color-primary) 13%,transparent);
+--edge:color-mix(in srgb,var(--color-primary) 45%,transparent);
+--line:color-mix(in srgb,var(--color-outline) 28%,transparent);
+--font-ui:'Rubik',system-ui,sans-serif;--font-main:'FrankRuhlCLM','David',serif;
+--font-size-base:15px;--line-height:1.5;
+--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:24px;--radius-pill:999px;
+--ease:.16s cubic-bezier(.2,0,.2,1)}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{overflow:hidden;font-family:var(--font-ui);font-size:var(--font-size-base);line-height:var(--line-height);
+background:var(--color-surface);color:var(--color-on-surface);direction:rtl;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:flex;flex-direction:column;height:100%}
+.ico,.ico svg{width:1.3em;height:1.3em;display:block;flex-shrink:0}
+i[data-i]{display:inline-flex}
+.wrap{padding-inline:max(16px,calc((100% - 820px)/2))}
+
+/* top bar */
+.topbar{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;background:var(--color-surface-container-high);flex-shrink:0}
+.topbar h1{margin:0;font-size:16px;font-weight:600;white-space:nowrap}
+.topbar .subtitle{font-size:12px;color:var(--color-on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow{flex:1}
+.icon-btn.back{display:none}
+body.reading .icon-btn.back{display:inline-flex}
+.titles{display:flex;align-items:center;gap:10px;min-width:0}
+.titles h1{line-height:1.25}
+body.reading .titles{flex-direction:column;align-items:flex-start;gap:0}
+body.reading .topbar .subtitle{display:block;max-width:100%}
+@media(max-width:600px){.topbar{height:44px}.topbar .subtitle{display:none}body.reading .topbar .subtitle{display:block}}
+.icon-btn{width:38px;height:38px;border:none;border-radius:50%;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--color-on-surface-variant);transition:background var(--ease)}
+.icon-btn:hover{background:var(--subtle);color:var(--color-primary)}
+.icon-btn:disabled{opacity:.4}
+
+/* buttons */
+.btn-primary,.btn-secondary,.btn-iyun,.btn-text{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:var(--radius-pill);padding:9px 20px;font-weight:600;font-size:.93em;white-space:nowrap;transition:filter var(--ease),background var(--ease)}
+.btn-primary{background:var(--color-primary);color:var(--color-on-primary)}
+.btn-secondary,.btn-iyun{background:var(--color-secondary-container);color:var(--color-on-secondary-container)}
+.btn-text{background:transparent;color:var(--color-primary);padding:7px 12px}
+.btn-primary:hover,.btn-secondary:hover,.btn-iyun:hover{filter:brightness(.94)}
+.btn-text:hover{background:var(--subtle)}
+.btn-primary:disabled,.btn-secondary:disabled,.btn-iyun:disabled{opacity:.45;cursor:default;filter:none}
+.btn-primary .ico,.btn-secondary .ico,.btn-iyun .ico{width:1.2em;height:1.2em}
+
+/* views */
+.search-view,.reader-view{display:flex;flex-direction:column;flex:1;min-height:0}
+.search-view.hidden{display:none}
+.reader-view{display:none}.reader-view.active{display:flex}
+
+/* search */
+.hero{padding-top:22px;padding-bottom:6px}
+.searchbox{display:flex;align-items:center;gap:8px;height:54px;padding:0 18px 0 6px;background:var(--color-surface-container-high);border-radius:var(--radius-pill);border:1.5px solid transparent;transition:border-color var(--ease),background var(--ease)}
+.searchbox:focus-within{border-color:var(--color-primary);background:var(--color-surface)}
+.searchbox>.ico{color:var(--color-on-surface-variant);margin-inline-start:6px}
+.searchbox input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:1.08em;direction:rtl;height:100%}
+.searchbox input::placeholder{color:var(--color-on-surface-variant);opacity:.7}
+.searchbox .btn-primary{height:42px;padding:0 24px}
+#parseFeedback{min-height:34px;padding-top:10px}
+#recentBox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:2px}
+#recentBox .rc-title{font-size:.8em;color:var(--color-on-surface-variant,inherit);opacity:.7;margin-inline-end:2px}
+#recentBox .parse-preview{cursor:pointer;border:0;font-family:inherit}
+#recentBox .parse-preview:hover{filter:brightness(.96)}
+.parse-preview,.parse-error{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 14px;border-radius:var(--radius-pill);font-size:.84em;font-weight:500}
+.parse-preview{background:var(--subtle);color:var(--color-primary)}
+.parse-error{background:color-mix(in srgb,var(--color-error) 12%,transparent);color:var(--color-error)}
+.parse-preview .ico,.parse-error .ico{width:1.2em;height:1.2em}
+
+.save-selection-bar{display:none;align-items:center;gap:10px;margin-bottom:10px;padding:8px 8px 8px 14px;border-radius:var(--radius-lg);background:var(--subtle);font-size:.86em;animation:rise .2s ease-out}
+.save-selection-bar.visible{display:flex}
+.save-text{flex:1;color:var(--color-on-surface);font-weight:500}
+.btn-save-sel{border:none;border-radius:var(--radius-pill);padding:6px 16px;background:var(--color-primary);color:var(--color-on-primary);font-weight:600}
+.btn-dismiss-save{width:30px;height:30px;border:none;background:transparent;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--color-on-surface-variant)}
+.btn-dismiss-save:hover{background:var(--subtle)}
+
+.results-toolbar{align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:4px;flex-shrink:0}
+.results-count{font-size:.85em;color:var(--color-on-surface-variant)}
+.toolbar-actions{display:flex;gap:2px}
+.book-filter-bar{display:none;padding-bottom:8px;flex-shrink:0}
+.book-filter-bar.visible{display:block}
+.filter{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:var(--radius-pill);border:1.5px solid var(--line);color:var(--color-on-surface-variant);transition:border-color var(--ease)}
+.filter:focus-within{border-color:var(--color-primary)}
+.filter input{flex:1;border:none;outline:none;background:transparent;font-size:.92em;direction:rtl;color:var(--color-on-surface)}
+.filter .ico{width:1.15em;height:1.15em}
+
+.results-list{flex:1;min-height:0;overflow-y:auto;padding-top:4px;padding-bottom:18px}
+.book-row{display:flex;align-items:center;gap:14px;padding:12px 16px;margin-bottom:8px;border-radius:var(--radius-md);background:var(--color-surface-container-low);box-shadow:inset 0 0 0 1px var(--line);transition:background var(--ease),box-shadow var(--ease);cursor:pointer}
+.book-row:hover{background:var(--tint)}
+.book-row.sel{background:var(--subtle);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.book-row.not-found-hidden{display:none}
+.book-row input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex-shrink:0;margin:0;border-radius:50%;border:2px solid var(--color-outline);background:transparent;position:relative;cursor:pointer;transition:background var(--ease),border-color var(--ease)}
+.book-row input[type=checkbox]:checked{background:var(--color-primary);border-color:var(--color-primary)}
+.book-row input[type=checkbox]:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid var(--color-on-primary);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.book-info{flex:1;min-width:0}
+.book-title{font-weight:600;font-size:1.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-status{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:.8em;min-width:0}
+.book-status span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.book-status .ico{width:1.2em;height:1.2em}
+.status-ok{color:var(--color-primary)}.status-warn{color:var(--color-error)}.status-near{color:var(--color-on-surface-variant)}.status-loading{color:var(--color-on-surface-variant)}
+.spinner-sm{width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--color-primary);border-radius:50%;display:inline-block;animation:spin .75s linear infinite}
+
+.empty-state,.loading-state{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:56px 20px;color:var(--color-on-surface-variant)}
+.empty-state b{font-size:1.1em;font-weight:600;color:var(--color-on-surface)}
+.empty-state .big{width:68px;height:68px;border-radius:50%;background:var(--subtle);color:var(--color-primary);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.empty-state .big .ico,.empty-state .big svg{width:32px;height:32px}
+
+.action-bar{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:12px;background:var(--color-surface-container-high);flex-shrink:0}
+.action-bar .sel-count{font-weight:600;font-size:.9em;color:var(--color-on-surface-variant);margin-inline-end:auto}
+
+/* reader */
+.reader-bar{display:flex;align-items:center;gap:8px;padding:0 12px;height:46px;background:var(--color-surface-container-low);box-shadow:0 1px 0 var(--line);flex-shrink:0}
+.tabs-bar{position:relative;display:flex;align-items:flex-end;flex:1;min-width:0;height:38px;align-self:flex-end;margin-bottom:-1px;z-index:30}
+.tabs-flow{display:flex;align-items:flex-end;flex:0 1 auto;min-width:0;height:100%}
+.tab-item{position:relative;display:flex;align-items:center;gap:6px;flex:0 0 auto;min-width:110px;max-width:200px;height:34px;padding:0 14px 0 8px;border-radius:10px 10px 0 0;font-size:.88em;font-weight:500;white-space:nowrap;color:var(--color-on-surface-variant);cursor:pointer;z-index:1;transition:background var(--ease)}
+.tab-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tab-item:not(.active)::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:1px;background:var(--line)}
+.tab-item.nosep::before{display:none}
+.tab-item:not(.active):hover{background:var(--subtle)}
+.tab-item:not(.active):hover::before{display:none}
+.tab-item.active{background:var(--color-surface);color:var(--color-on-surface);font-weight:600;z-index:3}
+.tab-item.active::before,.tab-item.active::after{content:"";position:absolute;bottom:0;width:10px;height:10px;background:transparent;pointer-events:none}
+.tab-item.active::before{left:-10px;background:radial-gradient(circle at 0 0,transparent 9.5px,var(--color-surface) 10px)}
+.tab-item.active::after{right:-10px;background:radial-gradient(circle at 100% 0,transparent 9.5px,var(--color-surface) 10px)}
+.tabs-more{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;height:30px;margin:0 6px 5px;padding:0 10px 0 12px;border:none;border-radius:var(--radius-pill);font-size:.8em;font-weight:600;white-space:nowrap;color:var(--color-primary);background:var(--tint);box-shadow:inset 0 0 0 1px var(--edge)}
+.tabs-more:hover,.tabs-more.open{background:var(--subtle)}
+.tabs-more .ico{width:1.25em;height:1.25em}
+.tabs-menu{position:absolute;top:calc(100% + 3px);inset-inline-end:0;min-width:240px;max-width:min(340px,92vw);max-height:min(60vh,360px);overflow-y:auto;padding:6px;background:var(--color-surface-container-highest);border-radius:var(--radius-lg);box-shadow:0 8px 24px rgba(0,0,0,.22);animation:rise .15s ease-out;z-index:40}
+.tabs-menu-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--radius-sm);font-size:.9em;cursor:pointer}
+.tabs-menu-item:hover{background:var(--subtle);color:var(--color-primary)}
+.results-strip{display:flex;align-items:center;gap:12px;padding:7px 14px;background:var(--color-surface);box-shadow:0 1px 0 var(--line);flex-shrink:0}
+.results-strip .btn-secondary{padding:6px 16px}
+.results-strip .strip-sum{font-size:.82em;color:var(--color-on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-item.visited{background:var(--tint);box-shadow:inset -4px 0 0 var(--color-primary),inset 0 0 0 1px var(--line)}
+.tab-close{display:inline-flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;opacity:.6}
+.tab-close .ico{width:13px;height:13px}
+.tab-close:hover{opacity:1;background:color-mix(in srgb,var(--color-error) 16%,transparent);color:var(--color-error)}
+.font-controls{display:flex;align-items:center;gap:2px}
+.reader-content-wrap{flex:1;min-height:0;overflow-y:auto}
+.reader-content{max-width:780px;margin:0 auto;padding:10px 24px 72px;font-size:var(--reader-font-size,22px);line-height:1.6}
+.ref-book{font-family:var(--font-ui);font-size:.72em;font-weight:600;letter-spacing:.02em;color:var(--color-primary)}
+.ref-loc{font-size:1.35em;font-weight:700;line-height:1.35;margin:2px 0 18px;padding-bottom:14px;box-shadow:0 1px 0 var(--line)}
+.load-prev-wrap{display:flex;justify-content:center;margin-bottom:18px}
+.reader-text{font-family:var(--font-main)}
+.sec{margin:0 0 .2em;padding:1px 8px;font-family:var(--font-main);text-align:justify;text-justify:inter-word;hyphens:none;scroll-margin-top:14px;border-radius:var(--radius-sm)}
+.sec:empty{display:none}
+.sec.head{font-weight:700}
+.sec.hit{background:var(--tint);box-shadow:4px 0 0 var(--color-primary)}
+.sec :is(h1,h2,h3,h4,h5,h6){text-align:center;margin:.5em 0 .3em;line-height:1.35}
+.toc-popover-item .lv{display:block}
+.toc-popover-more{padding:8px 12px;font-size:.78em;color:var(--color-on-surface-variant);text-align:center}
+@media(max-width:700px){.reader-bar .lbl{display:none}.reader-bar .btn-iyun{padding:9px 12px}}
+.reader-note{display:flex;gap:10px;align-items:flex-start;font-family:var(--font-ui);font-size:.76em;line-height:1.55;padding:11px 14px;margin-bottom:20px;border-radius:var(--radius-md);background:var(--tint);color:var(--color-on-surface-variant);box-shadow:inset 0 0 0 1px var(--line)}
+.reader-note .ico{color:var(--color-primary);width:1.35em;height:1.35em;margin-top:1px}
+.load-more-wrap{display:flex;justify-content:center;margin-top:26px}
+
+/* overlays */
+.toc-popover-backdrop,.settings-popover-backdrop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.34);opacity:0;pointer-events:none;transition:opacity .2s}
+.toc-popover-backdrop.open,.settings-popover-backdrop.open{opacity:1;pointer-events:auto}
+.toc-popover-backdrop{display:flex;align-items:center;justify-content:center}
+.toc-popover{width:min(460px,92vw);max-height:76vh;display:flex;flex-direction:column;overflow:hidden;background:var(--color-surface-container-highest);border-radius:var(--radius-xl);box-shadow:0 12px 32px rgba(0,0,0,.24);transform:translateY(8px) scale(.97);transition:transform .22s cubic-bezier(.2,0,.2,1)}
+.open>.toc-popover{transform:none}
+.dlg-head{padding:20px 22px 10px}
+.dlg-head h2{font-size:1.05em;font-weight:600}
+.dlg-head p{font-size:.8em;color:var(--color-on-surface-variant);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc-popover-search{padding:6px 22px 10px}
+.toc-popover-search .filter{background:var(--color-surface)}
+.toc-popover-list{flex:1;overflow-y:auto;padding:0 12px 6px}
+.toc-popover-item{padding:10px 12px;border-radius:var(--radius-sm);font-size:.92em;cursor:pointer;transition:background var(--ease)}
+.toc-popover-item:hover{background:var(--subtle);color:var(--color-primary)}
+.dlg-foot{display:flex;justify-content:flex-end;padding:10px 18px 16px}
+.settings-popover{position:fixed;top:10px;bottom:12px;right:10px;width:min(360px,calc(100vw - 20px));display:flex;flex-direction:column;background:var(--color-surface-container-highest);border-radius:var(--radius-xl);box-shadow:0 8px 28px rgba(0,0,0,.24);padding:22px;opacity:0;transform:translateX(30px);transition:opacity .2s,transform .25s cubic-bezier(.4,0,.2,1)}
+.open>.settings-popover{opacity:1;transform:none}
+.settings-popover h2{font-size:1.1em;font-weight:600;margin-bottom:16px}
+.switch-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--radius-md);background:var(--color-surface);cursor:pointer}
+.switch-row .txt{flex:1}
+.switch-row b{display:block;font-weight:600;font-size:.95em}
+.switch-row small{display:block;font-size:.78em;color:var(--color-on-surface-variant);margin-top:3px;line-height:1.45}
+.switch{appearance:none;-webkit-appearance:none;width:46px;height:28px;flex-shrink:0;border-radius:var(--radius-pill);background:var(--color-surface-container-highest);box-shadow:inset 0 0 0 2px var(--color-outline);position:relative;cursor:pointer;transition:background var(--ease),box-shadow var(--ease)}
+.switch::after{content:"";position:absolute;top:7px;right:7px;width:14px;height:14px;border-radius:50%;background:var(--color-outline);transition:all var(--ease)}
+.switch:checked{background:var(--color-primary);box-shadow:none}
+.switch:checked::after{width:20px;height:20px;top:4px;right:22px;background:var(--color-on-primary)}
+.panel-foot{margin-top:auto;display:flex}
+.panel-foot .btn-primary{flex:1;height:44px}
+
+
+/* חיפוש בדף הנבחר (בתוך הקורא) */
+.reader-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.rs-panel{position:absolute;inset:0;z-index:20;overflow-y:auto;background:var(--color-surface)}
+.rs-inner{max-width:740px;margin:0 auto;padding:14px 18px 40px}
+.rs-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rs-sum{flex:1;font-size:.86em;color:var(--color-on-surface-variant)}
+.rs-group{margin-bottom:14px}
+.rs-gtitle{display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:.88em;font-weight:700;color:var(--color-primary)}
+.rs-gtitle .n{font-weight:600;font-size:.85em;padding:1px 9px;border-radius:var(--radius-pill);background:var(--subtle)}
+.rs-item{padding:10px 14px;margin-bottom:6px;border-radius:var(--radius-md);background:var(--color-surface-container-low);box-shadow:inset 0 0 0 1px var(--line);font-family:var(--font-main);font-size:calc(var(--reader-font-size,18px) * .9);line-height:1.65;cursor:pointer;transition:background var(--ease)}
+.rs-item:hover{background:var(--tint)}
+.rs-item .more{font-family:var(--font-ui);font-size:.7em;color:var(--color-on-surface-variant);margin-inline-start:8px;white-space:nowrap}
+.rs-note{font-size:.78em;line-height:1.6;color:var(--color-on-surface-variant);margin-top:12px}
+mark.qhit{background:color-mix(in srgb,var(--color-primary) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+
+
+/* חיפוש קומפקטי בשורה העליונה (במצב קריאה) */
+.tsearch{display:none;align-items:center;gap:8px;flex:0 1 430px;min-width:0}
+body.reading .tsearch{display:flex}
+.titles{flex:0 1 auto;overflow:hidden}
+.topbar h1{overflow:hidden;text-overflow:ellipsis}
+.tsearch .filter{flex:1 1 190px;min-width:100px;height:34px;padding:0 10px 0 4px;gap:4px;background:var(--color-surface)}
+.tsearch .filter input{font-size:.88em;min-width:0}
+.rs-count{font-size:.74em;font-weight:600;color:var(--color-on-surface-variant);white-space:nowrap}
+.rs-count.none{color:var(--color-error)}
+.rs-nav,.rs-clear{width:26px;height:26px;border:none;background:transparent;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--color-on-surface-variant);flex-shrink:0;padding:0}
+.rs-nav:hover:not(:disabled),.rs-clear:hover{background:var(--subtle);color:var(--color-primary)}
+.rs-nav:disabled{opacity:.3;cursor:default}
+.rs-nav .ico,.rs-clear .ico{width:15px;height:15px}
+.rs-clear{display:none}
+.tsearch .filter.has-text .rs-clear{display:inline-flex}
+.tsearch.scope-all .rs-nav,.tsearch.scope-all .rs-count{display:none}
+.seg{display:inline-flex;padding:2px;gap:2px;border-radius:var(--radius-pill);background:var(--color-surface);box-shadow:inset 0 0 0 1px var(--line);flex-shrink:0}
+.seg button{border:none;background:transparent;border-radius:var(--radius-pill);padding:5px 11px;font-size:.78em;font-weight:600;white-space:nowrap;color:var(--color-on-surface-variant);transition:background var(--ease),color var(--ease)}
+.seg button:hover{color:var(--color-primary)}
+.seg button.on{background:var(--color-secondary-container);color:var(--color-on-secondary-container)}
+mark.qhit.cur{background:color-mix(in srgb,var(--color-primary) 62%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--color-primary) 62%,transparent)}
+@media(max-width:700px){.seg button{padding:5px 8px}.tsearch{gap:5px}}
+@media(max-width:560px){body.reading .titles{display:none}body.reading .tsearch{flex:1 1 auto}body.reading .grow{display:none}}
+.tsearch .filter{overflow:hidden}
+
+/* ===== עין משפט ===== */
+.reader-cols{position:relative;flex:1;min-height:0;display:flex}
+.reader-cols .reader-content-wrap{flex:1;min-width:0}
+.eyn-sw{display:none;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;padding:0 4px}
+body.eyn #tabsBar{display:none}
+body.eyn .eyn-sw{display:flex}
+.eyn-sw button{border:none;border-radius:var(--radius-pill);padding:6px 18px;font-weight:600;font-size:.88em;white-space:nowrap;background:transparent;color:var(--color-on-surface-variant);box-shadow:inset 0 0 0 1px var(--line);transition:background var(--ease),color var(--ease)}
+.eyn-sw button:hover{background:var(--tint);color:var(--color-primary)}
+.eyn-sw button.on{background:var(--color-secondary-container);color:var(--color-on-secondary-container);box-shadow:none}
+#eynBtn.on{background:var(--color-primary);color:var(--color-on-primary)}
+.eyn-menu{display:none;flex:0 0 320px;flex-direction:column;min-height:0;background:var(--color-surface-container-low);border-inline-end:1px solid var(--line)}
+body.eyn .eyn-menu{display:flex}
+body.eyn.menu-off .eyn-menu{display:none}
+.menu-head{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 4px 6px;font-size:.9em}
+.menu-head b{font-weight:600}
+.menu-list{flex:1;overflow-y:auto;padding:2px 0 14px}
+.eyn-handle{display:none;position:absolute;top:8px;right:8px;z-index:12;background:var(--color-surface-container-high)}
+body.eyn.menu-off .eyn-handle{display:inline-flex}
+.eyn-card{margin:8px 10px 0;padding:12px 14px;border-radius:var(--radius-md);background:var(--color-surface);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:background var(--ease),box-shadow var(--ease)}
+.eyn-card:hover{background:var(--tint)}
+.eyn-card.cur{background:var(--subtle);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.eyn-card .gtxt{font-family:var(--font-main);font-size:.92em;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.eyn-link{display:flex;align-items:flex-start;gap:6px;margin-top:8px;padding:7px 10px;border-radius:var(--radius-sm);background:var(--tint);color:var(--color-primary);font-size:.8em;font-weight:600;line-height:1.4}
+.eyn-link:hover{background:var(--subtle)}
+.eyn-link .ico{width:1.1em;height:1.1em;margin-top:2px}
+.eyn-hint{padding:36px 22px;text-align:center;color:var(--color-on-surface-variant);font-size:.9em}
+.eyn-diag{margin:10px;padding:12px 14px;border-radius:var(--radius-md);background:var(--tint);box-shadow:inset 0 0 0 1px var(--line);font-size:.76em;line-height:1.55;color:var(--color-on-surface-variant)}
+.eyn-diag pre{white-space:pre-wrap;direction:ltr;text-align:left;margin:8px 0;max-height:160px;overflow:auto;user-select:text}
+.eyn-comm{display:none;flex:0 0 380px;flex-direction:column;min-height:0;margin:10px 4px 10px 10px;border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.eyn-comm.open{display:flex}
+.comm-head{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 2px 6px;font-size:.9em}
+.comm-head b{font-weight:600}
+.comm-chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 14px 12px;box-shadow:0 1px 0 var(--line)}
+.chip{border:none;border-radius:10px;padding:4px 12px;font-size:.82em;font-weight:600;background:transparent;color:var(--color-on-surface-variant);box-shadow:inset 0 0 0 1px var(--line);transition:background var(--ease)}
+.chip:hover{background:var(--tint);color:var(--color-primary)}
+.chip.on{background:var(--color-secondary-container);color:var(--color-on-secondary-container);box-shadow:inset 0 0 0 1px var(--edge)}
+.comm-body{flex:1;min-height:0;overflow-y:auto;padding:10px 16px 24px;font-family:var(--font-main);font-size:calc(var(--reader-font-size,18px) * .88);line-height:1.5}
+.comm-body .csec{margin:0 0 .3em;text-align:justify}
+.comm-body .loading-state,.comm-body .eyn-hint{font-family:var(--font-ui)}
+.eyn-fab{position:absolute;left:16px;bottom:18px;z-index:15;display:none;align-items:center;gap:8px;border:none;border-radius:var(--radius-pill);padding:11px 20px;background:var(--color-primary);color:var(--color-on-primary);font-weight:600;font-size:.9em;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:filter var(--ease)}
+.eyn-fab:hover{filter:brightness(1.08)}
+body.eyn .eyn-fab.show{display:inline-flex}
+body.eyn.comm-on .eyn-fab{display:none}
+body.eyn.comm-on .reader-content{margin-inline-start:0;margin-inline-end:auto}
+body.eyn .reader-content .sec{cursor:pointer}
+.sec.pick{background:var(--tint);box-shadow:4px 0 0 var(--color-primary)}
+#nikudBtn{font-family:var(--font-ui)}
+#nikudBtn[aria-pressed="true"]{background:var(--color-primary);color:var(--color-on-primary)}
+.sec small{font-size:.82em}.sec big{font-size:1.18em}
+body.eyn.menu-off .eyn-comm{flex-basis:560px}
+.comm-chips{flex-shrink:0;max-height:98px;overflow-y:auto;align-content:flex-start}
+.pager{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0}
+.pager .pg{display:none;width:34px;height:34px}
+body.reading .pager .pg{display:inline-flex}
+body.reading .titles{flex:1 1 0;min-width:0;align-items:center}
+body.reading .grow{display:none}
+body.reading .topbar .subtitle{text-align:center}
+@media(max-width:900px){.eyn-menu{flex-basis:250px}.eyn-comm{flex-basis:300px}}
+
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+
+/* ===== promo badge (quiet, bottom corner) ===== */
+.promo{position:fixed;left:16px;bottom:16px;z-index:60;direction:rtl;font-family:var(--font-ui);transition:bottom .15s ease}
+.promo.away{display:none}
+.promo-tile{width:46px;height:46px;padding:0;border:0;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--color-surface-container-high);color:var(--color-primary);box-shadow:inset 0 0 0 1px var(--line),0 2px 8px rgba(0,0,0,.12);opacity:1;transition:opacity var(--ease),transform var(--ease),background var(--ease)}
+.promo-tile svg{width:26px;height:26px;display:block}
+.promo:hover .promo-tile,.promo.open .promo-tile,.promo-tile:focus-visible{opacity:1;background:var(--color-surface-container-highest);transform:translateY(-1px)}
+.promo-tile:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.promo-card{position:absolute;left:0;bottom:calc(100% + 10px);width:min(320px,calc(100vw - 28px));padding:16px 16px 14px;border-radius:var(--radius-lg);background:var(--color-surface-container-highest);color:var(--color-on-surface);box-shadow:0 6px 24px rgba(0,0,0,.18),inset 0 0 0 1px var(--line);opacity:0;transform:translateY(6px);pointer-events:none;visibility:hidden;transition:opacity .16s ease,transform .16s ease,visibility .16s}
+.promo:hover .promo-card,.promo.open .promo-card{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.promo-card::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px}
+.promo-card h3{font-size:.98em;font-weight:600;margin:0 0 5px;color:var(--color-on-surface)}
+.promo-card p{font-size:.84em;line-height:1.5;margin:0 0 12px;color:var(--color-on-surface-variant)}
+.promo-cta{display:inline-flex;align-items:center;gap:6px;font-size:.86em;font-weight:600;color:var(--color-primary);text-decoration:none;padding:4px 0;cursor:pointer}
+.promo-cta:hover{text-decoration:underline}
+.promo-mail{display:none;align-items:center;gap:8px;margin-top:10px;padding:6px 6px 6px 10px;border-radius:var(--radius-md);background:var(--tint);box-shadow:inset 0 0 0 1px var(--line)}
+.promo-mail.show{display:flex}
+.promo-addr{flex:1;min-width:0;font-size:.84em;direction:ltr;text-align:left;user-select:text;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-on-surface)}
+.promo-copy{flex-shrink:0;border:0;border-radius:var(--radius-pill);padding:5px 12px;font:inherit;font-size:.8em;font-weight:600;cursor:pointer;background:var(--color-primary);color:var(--color-on-primary)}
+.promo-copy:hover{filter:brightness(1.1)}
+@media (hover:none){.promo:hover:not(.open) .promo-card{opacity:0;visibility:hidden;pointer-events:none}.promo:hover:not(.open) .promo-tile{transform:none}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <button class="icon-btn back" id="backToSearchBtn" title="חזרה לחיפוש"><i data-i="back"></i></button>
+    <div class="titles">
+      <div class="pager"><button class="icon-btn pg" id="pgPrev" title="העמוד הקודם"><i data-i="chevR"></i></button><h1 id="appTitle">על הדף</h1><button class="icon-btn pg" id="pgNext" title="העמוד הבא"><i data-i="chevL"></i></button></div>
+      <span class="subtitle" id="appSubtitle">מפרשים על הש"ס והשולחן ערוך לפי מקום</span>
+    </div>
+    <span class="grow"></span>
+    <div class="tsearch" id="rsearch">
+      <div class="filter" id="rsFilter"><i data-i="search"></i><input type="text" id="rsInput" placeholder="חיפוש בדף הנבחר" autocomplete="off" />
+        <span class="rs-count" id="rsCount"></span>
+        <button class="rs-nav" id="rsPrev" title="תוצאה קודמת" disabled><i data-i="up"></i></button>
+        <button class="rs-nav" id="rsNext" title="תוצאה הבאה" disabled><i data-i="down"></i></button>
+        <button class="rs-clear" id="rsClear" title="נקה חיפוש"><i data-i="x"></i></button>
+      </div>
+      <div class="seg" id="rsScope" role="group" aria-label="היקף החיפוש">
+        <button type="button" data-scope="current" class="on" aria-pressed="true" title="חיפוש בספר הנוכחי">בספר זה</button>
+        <button type="button" data-scope="all" aria-pressed="false" title="חיפוש בכל הספרים הפתוחים">בכל הספרים</button>
+      </div>
+    </div>
+    <button class="icon-btn" id="settingsBtn" title="הגדרות"><i data-i="settings"></i></button>
+  </header>
+
+  <div class="search-view" id="searchView">
+    <div class="wrap hero">
+      <div class="searchbox">
+        <i data-i="search"></i>
+        <input type="text" id="queryInput" placeholder="מסכת ודף (מנחות כב.) או שולחן ערוך (חו&quot;מ יד ב)" autocomplete="off" autofocus />
+        <button class="btn-primary" id="searchBtn">חיפוש</button>
+      </div>
+      <div id="parseFeedback"></div>
+      <div id="recentBox"></div>
+    </div>
+
+    <div class="wrap results-toolbar" id="resultsToolbar" style="display:none;">
+      <div class="results-count" id="resultsCount"></div>
+      <div class="toolbar-actions">
+        <button class="btn-text" id="selectAllBtn">בחר הכל</button>
+        <button class="btn-text" id="selectNoneBtn">נקה בחירה</button>
+        <button class="btn-text" id="btnSaveSelection">שמור בחירה לספר</button>
+      </div>
+    </div>
+
+    <div class="wrap book-filter-bar" id="bookFilterBar">
+      <div class="filter"><i data-i="search"></i><input type="text" id="bookFilterInput" placeholder="סינון לפי שם מפרש" autocomplete="off" /></div>
+    </div>
+
+    <div class="wrap results-list" id="resultsList"></div>
+
+    <div class="wrap action-bar" id="actionBar" hidden>
+      <span class="sel-count" id="selCount"></span>
+      <button class="btn-secondary" id="eynOpenBtn" title="פתיחת עין משפט בלי לבחור מפרשים"><i data-i="layers"></i>עין משפט</button>
+      <button class="btn-secondary" id="openAllBtn"><i data-i="book"></i>פתח בעיון</button>
+      <button class="btn-primary" id="readHereBtn"><i data-i="layers"></i>קרא כאן</button>
+    </div>
+  </div>
+
+  <div class="reader-view" id="readerView">
+    <div class="reader-bar">
+      <div class="tabs-bar" id="tabsBar"></div>
+      <div class="eyn-sw" id="eynSw"></div>
+      <button class="btn-iyun" id="eynBtn" title="עין משפט" style="display:none"><i data-i="layers"></i><span class="lbl">עין משפט</span></button>
+      <button class="btn-iyun" id="nikudBtn" type="button" aria-pressed="true" title="הצגה / הסתרה של ניקוד">ניקוד</button>
+      <div class="font-controls">
+        <button class="icon-btn" id="fontMinusBtn" title="הקטן כתב"><i data-i="minus"></i></button>
+        <button class="icon-btn" id="fontPlusBtn" title="הגדל כתב"><i data-i="plus"></i></button>
+      </div>
+      <button class="icon-btn" id="tocBtn" title="תוכן עניינים" aria-label="תוכן עניינים"><i data-i="list"></i></button>
+      <button class="btn-iyun" id="openInIyunBtn" title="פתח בעיון"><i data-i="book"></i><span class="lbl">פתח בעיון</span></button>
+    </div>
+    <div class="reader-body">
+      <div class="results-strip" id="resultsStrip" hidden>
+        <button class="btn-secondary" id="backToResultsBtn" title="חזרה לרשימת תוצאות החיפוש"><i data-i="back"></i>חזרה לתוצאות החיפוש</button>
+        <span class="strip-sum" id="stripSum"></span>
+      </div>
+      <div class="reader-cols">
+        <aside class="eyn-menu" id="eynMenu">
+          <div class="menu-head"><b id="eynMenuTitle">עין משפט</b><button class="icon-btn" id="eynMenuClose" title="סגור תפריט"><i data-i="x"></i></button></div>
+          <div class="menu-list" id="eynList"></div>
+        </aside>
+        <button class="icon-btn eyn-handle" id="eynMenuOpen" title="פתח תפריט"><i data-i="list"></i></button>
+        <div class="reader-content-wrap"><div class="reader-content" id="readerContent"></div></div>
+        <aside class="eyn-comm" id="eynComm">
+          <div class="comm-head"><b id="commTitle">מפרשים</b><button class="icon-btn" id="commClose" title="סגור"><i data-i="x"></i></button></div>
+          <div class="comm-chips" id="commChips"></div>
+          <div class="comm-body" id="commBody"></div>
+        </aside>
+        <button class="eyn-fab" id="eynFab"><i data-i="book"></i><span id="eynFabLbl"></span></button>
+      </div>
+      <div class="rs-panel" id="rsPanel" hidden></div>
+    </div>
+  </div>
+</div>
+
+<div class="toc-popover-backdrop" id="tocBackdrop">
+  <div class="toc-popover">
+    <div class="dlg-head"><h2>בחירת מיקום מדויק</h2><p id="tocPopoverTitle"></p></div>
+    <div class="toc-popover-search"><div class="filter"><i data-i="search"></i><input type="text" id="tocSearchInput" placeholder="סינון תוכן העניינים" /></div></div>
+    <div class="toc-popover-list" id="tocPopoverList"></div>
+    <div class="dlg-foot"><button class="btn-text" id="tocCancelBtn">ביטול</button></div>
+  </div>
+</div>
+
+<div class="settings-popover-backdrop" id="settingsBackdrop">
+  <aside class="settings-popover">
+    <h2>הגדרות</h2>
+    <label class="switch-row">
+      <span class="txt"><b>הסתר ספרים שלא נמצאו על הדף</b><small>ספרים שלא אותר להם מיקום על הדף המבוקש לא יוצגו ברשימה</small></span>
+      <input type="checkbox" class="switch" id="chkHideNotFound" />
+    </label>
+    <label class="switch-row">
+      <span class="txt"><b>בחר את כל הספרים כברירת מחדל</b><small>ברשימת הספרים כל הספרים יהיו מסומנים כברירת מחדל (בחירה שמורה למסכת תמשיך לגבור)</small></span>
+      <input type="checkbox" class="switch" id="chkSelectAllDefault" />
+    </label>
+    <label class="switch-row">
+      <span class="txt"><b>הסתר ספרים שמקושרים כמפרשים</b><small>ספרים שכבר מקושרים באוצריא כמפרשים של המסכת (ונפתחים מחלונית המפרשים) לא יוצגו ברשימה</small></span>
+      <input type="checkbox" class="switch" id="chkHideLinked" />
+    </label>
+    <div class="panel-foot"><button class="btn-primary" id="settingsCloseBtn">שמור וסגור</button></div>
+  </aside>
+</div>
+
+<div class="promo" id="promo">
+  <button type="button" class="promo-tile" id="promoTile" aria-haspopup="true" aria-expanded="false" aria-label="פיתוח תוכנות ואוטומציות">
+    <svg viewBox="0 0 24 24" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12.5z"/></svg>
+  </button>
+  <div class="promo-card" id="promoCard" role="dialog" aria-label="פיתוח תוכנות ואוטומציות">
+    <h3>פיתוח תוכנות ואוטומציות</h3>
+    <p>כלים חכמים שחוסכים זמן, מייעלים תהליכי עבודה והופכים משימות מורכבות לפשוטות.</p>
+    <a class="promo-cta" id="promoCta" role="button" tabindex="0">לפרטים וליצירת קשר &larr;</a>
+    <div class="promo-mail" id="promoMail"><span class="promo-addr" id="promoAddr">s8529729@gmail.com</span><button type="button" class="promo-copy" id="promoCopy">העתק</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================================
+   * 1. עזרי גימטריה
+   * ========================================================================= */
+
+  var GEMATRIA_MAP = {
+    'א':1,'ב':2,'ג':3,'ד':4,'ה':5,'ו':6,'ז':7,'ח':8,'ט':9,
+    'י':10,'כ':20,'ל':30,'מ':40,'נ':50,'ס':60,'ע':70,'פ':80,'צ':90,
+    'ק':100,'ר':200,'ש':300,'ת':400
+  };
+
+  function hebrewLettersToNumber(letters) {
+    var total = 0;
+    for (var i = 0; i < letters.length; i++) {
+      var v = GEMATRIA_MAP[letters[i]];
+      if (v) total += v;
+    }
+    return total;
+  }
+
+  function numberToHebrewLetters(num) {
+    var n = num;
+    var result = '';
+    var hundredsTable = ['', 'ק', 'ר', 'ש', 'ת', 'תק', 'תר', 'תש', 'תת', 'תתק'];
+    result += hundredsTable[Math.floor(n / 100)];
+    n = n % 100;
+    if (n === 15) { result += 'טו'; n = 0; }
+    else if (n === 16) { result += 'טז'; n = 0; }
+    else {
+      var tensTable  = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];
+      var onesTable  = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
+      result += tensTable[Math.floor(n / 10)];
+      result += onesTable[n % 10];
+    }
+    return result;
+  }
+
+  function gematriaDisplay(num) {
+    var letters = numberToHebrewLetters(num);
+    if (!letters) return String(num);
+    if (letters.length === 1) return letters + '\u05F3';
+    return letters.slice(0, -1) + '"' + letters.slice(-1);
+  }
+
+  /* =========================================================================
+   * 2. ניתוח (parsing) של מחרוזת מראה המקום
+   * ========================================================================= */
+
+  /* ראשי תיבות של מסכתות (בלי גרשיים ורווחים) */
+  var TRACTATE_ABBR = {
+    'רה': 'ראש השנה', 'מוק': 'מועד קטן', 'מק': 'מועד קטן',
+    'בק': 'בבא קמא', 'במ': 'בבא מציעא', 'בב': 'בבא בתרא', 'עז': 'עבודה זרה'
+  };
+  function expandTractateAbbr(name) {
+    var key = String(name || '').replace(/[\u05F3\u05F4'"\s.]/g, '');
+    return Object.prototype.hasOwnProperty.call(TRACTATE_ABBR, key) ? TRACTATE_ABBR[key] : name;
+  }
+
+  function parseDafQuery(raw) {
+    if (!raw) return null;
+    var s = raw.trim().replace(/\s+/g, ' ');
+    if (!s) return null;
+
+    var amud = null;
+    var amudSpecified = false;
+    var tokens = s.split(' ');
+
+    if (tokens.length >= 2) {
+      var lastTok = tokens[tokens.length - 1].replace(/[\u05F3\u05F4'"]/g, '');
+      var prevTok = tokens[tokens.length - 2];
+      if ((lastTok === 'א' || lastTok === 'ב') && /^עמ/.test(prevTok)) {
+        amud = lastTok; amudSpecified = true;
+        tokens = tokens.slice(0, tokens.length - 2);
+      }
+    }
+
+    if (!amud && tokens.length >= 1) {
+      var only = tokens[tokens.length - 1].replace(/[\u05F3\u05F4]/g, '"');
+      var m = /^ע"?([אב])$/.exec(only.replace(/['\u05F3]/g, '"').replace(/""+/g, '"'));
+      if (m) {
+        amud = m[1]; amudSpecified = true;
+        tokens = tokens.slice(0, tokens.length - 1);
+      }
+    }
+
+    s = tokens.join(' ').trim();
+
+    if (!amud) {
+      if (/[:\u05C3]\s*$/.test(s)) { amud = 'ב'; amudSpecified = true; s = s.replace(/[:\u05C3]\s*$/, '').trim(); }
+      else if (/\.\s*$/.test(s)) { amud = 'א'; amudSpecified = true; s = s.replace(/\.\s*$/, '').trim(); }
+    } else {
+      s = s.replace(/[.:\u05C3]\s*$/, '').trim();
+    }
+
+    if (!amud) amud = 'א';
+
+    tokens = s.split(' ').filter(function (t, idx) {
+      if (t === 'דף') return false;
+      if (idx === 0 && t === 'מסכת') return false;
+      return t.length > 0;
+    });
+
+    if (tokens.length < 2) return null;
+
+    var cleanTokens = tokens.map(function (t) { return t.replace(/[\u05F3\u05F4'"]/g, ''); });
+    var lastWord = cleanTokens[cleanTokens.length - 1];
+    var tractateName = expandTractateAbbr(tokens.slice(0, -1).join(' ').trim());
+
+    if (!tractateName || !lastWord) return null;
+
+    var dafNum = null;
+    if (/^\d+$/.test(lastWord)) {
+      dafNum = parseInt(lastWord, 10);
+    } else if (/^[א-ת]+$/.test(lastWord)) {
+      dafNum = hebrewLettersToNumber(lastWord);
+    }
+
+    if (!dafNum || dafNum < 2 || dafNum > 450) return null;
+
+    return { tractate: tractateName, daf: dafNum, amud: amud, amudSpecified: amudSpecified, dafDisplay: gematriaDisplay(dafNum) };
+  }
+
+  /* =========================================================================
+   * 3. עזרי טקסט להתאמת תוכן עניינים
+   * ========================================================================= */
+
+  function normalizeForMatch(text) {
+    if (!text) return '';
+    return text
+      .replace(/[\u0591-\u05C7]/g, '')
+      .replace(/[\u05F3\u05F4'"]/g, '')
+      .replace(/[^\u05D0-\u05EA0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /* =========================================================================
+   * 3ב. שולחן ערוך: חלק + סימן (+ סעיף)
+   * ========================================================================= */
+
+  var SA_FULL = { 'אורח חיים': 'אורח חיים', 'יורה דעה': 'יורה דעה', 'אבן העזר': 'אבן העזר', 'חושן משפט': 'חושן משפט' };
+  var SA_ABBR = { 'אוח': 'אורח חיים', 'יוד': 'יורה דעה', 'אהע': 'אבן העזר', 'חומ': 'חושן משפט', 'חמ': 'חושן משפט' };
+  var SA_SIMAN_W = { 'סימן': 1, 'סי': 1, 'סיי': 1 };
+  var SA_SEIF_W = { 'סעיף': 1, 'קטן': 1, 'סק': 1, 'הלכה': 1, 'סע': 1 };
+
+  function saNumber(t) {
+    if (/^\d+$/.test(t)) return parseInt(t, 10);
+    if (/^[א-ת]+$/.test(t)) return hebrewLettersToNumber(t);
+    return 0;
+  }
+
+  /* מפרק את תחילת השאילתה לחלק בשולחן ערוך ולשאר המילים */
+  function saSplit(raw) {
+    if (!raw) return null;
+    var toks = raw.trim().replace(/[,\u060C]/g, ' ').replace(/\s+/g, ' ').split(' ').filter(Boolean);
+    var clean = function (t) { return t.replace(/[\u05F3\u05F4'".]/g, ''); };
+    if (toks.length >= 2 && clean(toks[0]) === 'שולחן' && clean(toks[1]) === 'ערוך') toks = toks.slice(2);
+    else if (toks.length && clean(toks[0]) === 'שוע') toks = toks.slice(1);
+
+    var part = null;
+    if (toks.length >= 2) {
+      var two = clean(toks[0]) + ' ' + clean(toks[1]);
+      if (SA_FULL[two]) { part = SA_FULL[two]; toks = toks.slice(2); }
+    }
+    if (!part && toks.length) {
+      var one = clean(toks[0]);
+      if (SA_ABBR[one]) { part = SA_ABBR[one]; toks = toks.slice(1); }
+    }
+    return part ? { part: part, toks: toks, clean: clean } : null;
+  }
+
+  function parseSaQuery(raw) {
+    var sp = saSplit(raw);
+    if (!sp) return null;
+    var part = sp.part, toks = sp.toks, clean = sp.clean;
+
+    if (toks.length && SA_SIMAN_W[clean(toks[0])]) toks = toks.slice(1);
+    if (!toks.length) return null;
+    var siman = saNumber(clean(toks[0]));
+    if (!siman || siman > 700) return null;
+    toks = toks.slice(1);
+
+    while (toks.length && SA_SEIF_W[clean(toks[0])]) toks = toks.slice(1);
+    var seif = null;
+    if (toks.length) {
+      seif = saNumber(clean(toks[0]));
+      if (!seif) return null;
+    }
+    return {
+      kind: 'sa', part: part, tractate: part, siman: siman, seif: seif,
+      daf: siman, amud: 'א', amudSpecified: false, dafDisplay: gematriaDisplay(siman)
+    };
+  }
+
+  function parseQuery(raw) {
+    var sa = parseSaQuery(raw);
+    if (sa) return sa;
+    if (saSplit(raw)) return null;   // חלק בשולחן ערוך בלי סימן תקין: לא מפרשים כמסכת
+    return parseDafQuery(raw);
+  }
+
+  function parsedLabel() {
+    var p = state.parsed;
+    if (!p) return '';
+    return p.kind === 'sa' ? 'על ' + p.part : 'על מסכת ' + p.tractate;
+  }
+
+  /* מאתר בתוכן העניינים את הסימן (ואת הסעיף, אם הוא מופיע שם) */
+  function findSaMatch(toc, siman, seif) {
+    var strip = function (e) { return normalizeForMatch(String(e.text || '').replace(/<[^>]*>/g, '')); };
+    var L = normalizeForMatch(numberToHebrewLetters(siman));
+    var reS = new RegExp('^(סימן|סי)?\\s*' + L + '(?:\\s|$)');
+    var cands = [];
+    toc.forEach(function (e, i) {
+      var m = reS.exec(strip(e));
+      if (m) cands.push({ i: i, e: e, pref: !!m[1], lv: e.level || 1 });
+    });
+    if (!cands.length) return null;
+    var pool = cands.filter(function (c) { return c.pref; });
+    if (!pool.length) pool = cands;
+    var minLv = Math.min.apply(null, pool.map(function (c) { return c.lv; }));
+    var best = pool.filter(function (c) { return c.lv === minLv; })[0];
+    if (!seif) return { entry: best.e, exact: true, openRef: null, seifNote: false };
+
+    var S = normalizeForMatch(numberToHebrewLetters(seif));
+    var reQ = new RegExp('^(?:סעיף קטן|סעיף|סק|הלכה|סע)?\\s*' + S + '(?:\\s|$)');
+    for (var j = best.i + 1; j < toc.length; j++) {
+      var lv = toc[j].level || 1, nt = strip(toc[j]);
+      if (lv < best.lv || /^(סימן|סי)(\s|$)/.test(nt) || (lv === best.lv && !/^(סעיף|סק|הלכה|סע)(\s|$)/.test(nt))) break;
+      if (reQ.test(nt)) return { entry: toc[j], exact: true, openRef: null, seifNote: false };
+    }
+    return { entry: best.e, exact: true, openRef: L + ':' + S, seifNote: true };
+  }
+
+  function buildDafHeaderVariants(dafNum, amud) {
+    var letters = numberToHebrewLetters(dafNum);
+    var display = gematriaDisplay(dafNum);
+    var amudMark = (amud === 'א') ? '.' : ':';
+    return [
+      'דף ' + letters + amudMark, 'דף ' + display + amudMark,
+      letters + amudMark, display + amudMark,
+      'דף ' + letters, 'דף ' + display, letters, display
+    ];
+  }
+
+  function findTocMatch(toc, dafNum, amud) {
+    var dafLetters = numberToHebrewLetters(dafNum);
+    var dafDigits = String(dafNum);
+
+    // בודק אם ערך תוכן עניינים מכיל את מספר הדף
+    function entryHasDaf(strippedText) {
+      var norm = normalizeForMatch(strippedText);
+      var words = norm.split(' ').filter(Boolean);
+      var normLetters = normalizeForMatch(dafLetters);
+      return (normLetters && words.indexOf(normLetters) !== -1) ||
+             words.indexOf(dafDigits) !== -1;
+    }
+
+    // מחזיר עמוד א׳/ב׳/null לפי סימן הפיסוק בכותרת
+    function entryAmud(strippedText) {
+      if (/[:׃]/.test(strippedText)) return 'ב';
+      if (/\./.test(strippedText)) return 'א';
+      return null;
+    }
+
+    var amudAMatches = [];
+    var amudBMatches = [];
+    var unknownAmudMatches = [];
+
+    for (var i = 0; i < toc.length; i++) {
+      var entry = toc[i];
+      var strippedText = (entry.text || '').replace(/<[^>]*>/g, '').trim();
+      if (!entryHasDaf(strippedText)) continue;
+      var ea = entryAmud(strippedText);
+      if (ea === 'א') amudAMatches.push(entry);
+      else if (ea === 'ב') amudBMatches.push(entry);
+      else unknownAmudMatches.push(entry);
+    }
+
+    if (amud === 'ב') {
+      if (amudBMatches.length > 0)         return { entry: amudBMatches[0],         exact: true  };
+      if (unknownAmudMatches.length >= 2)  return { entry: unknownAmudMatches[1],    exact: false };
+      if (unknownAmudMatches.length === 1) return { entry: unknownAmudMatches[0],    exact: false };
+      return null;
+    } else {
+      if (amudAMatches.length > 0)         return { entry: amudAMatches[0],          exact: true  };
+      if (unknownAmudMatches.length > 0)   return { entry: unknownAmudMatches[0],    exact: false };
+      return null;
+    }
+  }
+
+  /* =========================================================================
+   * 4. ערכת צבעים (theme)
+   * ========================================================================= */
+
+  function hexToRgba(hex, alpha) {
+    if (!hex) return 'rgba(0,0,0,' + alpha + ')';
+    var r = parseInt(hex.slice(1, 3), 16);
+    var g = parseInt(hex.slice(3, 5), 16);
+    var b = parseInt(hex.slice(5, 7), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+
+  function applyTheme(theme) {
+    if (!theme || !theme.colorScheme) return;
+    var cs = theme.colorScheme;
+    var root = document.documentElement;
+    var map = {
+      'primary': cs.primary, 'on-primary': cs.onPrimary,
+      'secondary': cs.secondary, 'on-secondary': cs.onSecondary,
+      'secondary-container': cs.secondaryContainer, 'on-secondary-container': cs.onSecondaryContainer,
+      'surface': cs.surface, 'on-surface': cs.onSurface, 'on-surface-variant': cs.onSurfaceVariant,
+      'surface-container-low': cs.surfaceContainerLow,
+      'surface-container-high': cs.surfaceContainerHigh,
+      'surface-container-highest': cs.surfaceContainerHighest,
+      'error': cs.error, 'on-error': cs.onError, 'outline': cs.outline
+    };
+    Object.keys(map).forEach(function (k) {
+      if (map[k]) root.style.setProperty('--color-' + k, map[k]);
+    });
+    document.body.classList.toggle('dark-mode', theme.mode === 'dark');
+
+    if (theme.typography) {
+      var t = theme.typography;
+      if (t.uiFontFamily) root.style.setProperty('--font-ui', "'" + t.uiFontFamily + "', system-ui, sans-serif");
+      root.style.setProperty('--font-main', "'" + t.fontFamily + "', 'David', serif");
+      root.style.setProperty('--line-height', String(t.lineHeight));
+      applyReaderFontSize();
+    }
+  }
+
+  /* =========================================================================
+   * 5. מצב (state) כללי
+   * ========================================================================= */
+
+  var state = {
+    parsed: null,
+    books: [],
+    tabs: [],
+    activeTabIndex: -1,
+    readerFontSize: 22,
+    nikud: true,
+    readerFontSizeSetByUser: false,
+    tocOverride: { forBookIdx: null },
+    // הגדרות
+    settings: {
+      hideNotFound: false,  // האם להסתיר ספרים שלא נמצאו על הדף
+      selectAllDefault: false, // האם לסמן את כל הספרים כברירת מחדל
+      hideLinked: false       // האם להסתיר ספרים שכבר מקושרים באוצריא כמפרשים של המסכת
+    },
+    // מידע על מפרשים מקושרים בחיפוש הנוכחי: { ok: האם הצלחנו לאתר, set: מפתחות מנורמלים }
+    linkInfo: { ok: false, set: null },
+    linkCache: {},
+    linkCandidates: null,
+    searchGen: 0,
+    // בחירות שמורות per-tractate: { [tractate]: { [bookId]: boolean } }
+    savedSelections: {},
+    selectionDirty: false  // האם השתנתה בחירה מאז הטעינה
+  };
+
+  /* =========================================================================
+   * 6. עזרי DOM
+   * ========================================================================= */
+
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === 'class') node.className = attrs[k];
+        else if (k === 'text') node.textContent = attrs[k];
+        else if (k.indexOf('on') === 0 && typeof attrs[k] === 'function') {
+          node.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+        } else {
+          node.setAttribute(k, attrs[k]);
+        }
+      });
+    }
+    (children || []).forEach(function (c) {
+      if (typeof c === 'string') node.appendChild(document.createTextNode(c));
+      else if (c) node.appendChild(c);
+    });
+    return node;
+  }
+
+
+  /* ---- סמלים (SVG בקו, צבע currentColor) ---- */
+  var ICON_PATHS = {
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    back: '<path d="M19 12H5M13 6l6 6-6 6"/>',
+    book: '<path d="M12 7.2C12 5.7 9.3 4.5 4.8 4.5v12C9.3 16.5 12 17.7 12 19.2"/><path d="M12 7.2c0-1.5 2.7-2.7 7.2-2.7v12c-4.5 0-7.2 1.2-7.2 2.7"/><path d="M12 7.2v12"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+    up: '<path d="M6 15l6-6 6 6"/>',
+    down: '<path d="M6 9l6 6 6-6"/>',
+    chevR: '<path d="M9 6l6 6-6 6"/>',
+    chevL: '<path d="M15 6l-6 6 6 6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    layers: '<path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/>'
+  };
+  function svgIcon(name) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICON_PATHS[name] || '') + '</svg>';
+  }
+  function ico(name) {
+    var s = document.createElement('span');
+    s.className = 'ico';
+    s.innerHTML = svgIcon(name);
+    return s;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('i[data-i]'), function (n) {
+    n.innerHTML = '<span class="ico">' + svgIcon(n.getAttribute('data-i')) + '</span>';
+  });
+
+  /* =========================================================================
+   * 7. שמירת בחירה per-tractate
+   * ========================================================================= */
+
+  function tractateKey() {
+    return state.parsed ? state.parsed.tractate : null;
+  }
+
+  /**
+   * טוען בחירה שמורה למסכת הנוכחית ומחיל אותה על state.books.
+   * אם אין בחירה שמורה — כל הספרים לא מסומנים (ברירת מחדל).
+   */
+  function applyTractateSelection() {
+    var key = tractateKey();
+    if (!key) return;
+    var saved = state.savedSelections[key];
+    if (!saved) return; // אין שמירה — ברירת מחדל (כל הספרים לא מסומנים)
+    state.books.forEach(function (b) {
+      if (Object.prototype.hasOwnProperty.call(saved, b.bookId)) {
+        b.checked = saved[b.bookId];
+      }
+    });
+  }
+
+  /**
+   * שומר את הבחירה הנוכחית לאחסון מתמיד.
+   */
+  async function saveTractateSelection() {
+    var key = tractateKey();
+    if (!key) return;
+    var selMap = {};
+    state.books.forEach(function (b) { selMap[b.bookId] = b.checked; });
+    state.savedSelections[key] = selMap;
+    state.selectionDirty = false;
+    try {
+      await Otzaria.call('storage.set', { key: 'savedSelections', value: JSON.stringify(state.savedSelections) });
+      await Otzaria.call('notifications.showInApp', {
+        message: 'הבחירה נשמרה ' + (state.parsed && state.parsed.kind === 'sa' ? 'לשולחן ערוך ' : 'למסכת ') + key,
+        type: 'success'
+      }).catch(function(){});
+    } catch (e) {}
+  }
+
+  /**
+   * מציג את פס השמירה אם המשתמש שינה בחירה ביחס לשמירה הקיימת (או ביחס לברירת המחדל).
+   */
+  function checkSelectionDirty() {
+    // הוסרה ההודעה הקופצת; השמירה נעשית ידנית בכפתור "שמור בחירה לספר"
+  }
+
+  /* =========================================================================
+   * 8. רינדור — תצוגת חיפוש
+   * ========================================================================= */
+
+  /* מיקומים אחרונים שחיפשתי/פתחתי בתוסף */
+  function renderRecents() {
+    var box = $('recentBox'); if (!box) return;
+    box.innerHTML = '';
+    var rc = state.recents || [];
+    if (!rc.length || $('queryInput').value.trim()) return;
+    box.appendChild(el('span', { class: 'rc-title', text: 'אחרונים:' }));
+    rc.forEach(function (r) {
+      var b = el('button', { class: 'parse-preview', type: 'button', title: 'חפש שוב' }, [ico('clock'), r.label]);
+      b.addEventListener('click', function () { $('queryInput').value = r.q; runSearch(); });
+      box.appendChild(b);
+    });
+  }
+  function pushRecent(raw, parsed) {
+    var amudText = parsed.amud === 'א' ? 'עמוד א׳' : 'עמוד ב׳';
+    var label = parsed.kind === 'sa'
+      ? 'שולחן ערוך ' + parsed.part + ', סימן ' + parsed.dafDisplay + (parsed.seif ? ', סעיף ' + gematriaDisplay(parsed.seif) : '')
+      : parsed.tractate + ' ' + parsed.dafDisplay + ' ' + amudText;
+    state.recents = (state.recents || []).filter(function (r) { return r.label !== label; });
+    state.recents.unshift({ q: raw, label: label });
+    state.recents = state.recents.slice(0, 8);
+    Otzaria.call('storage.set', { key: 'recents', value: state.recents }).catch(function () {});
+  }
+
+  function renderParseFeedback() {
+    var box = $('parseFeedback');
+    box.innerHTML = '';
+    renderRecents();
+    var raw = $('queryInput').value;
+    if (!raw.trim()) return;
+    var parsed = parseQuery(raw);
+    if (parsed) {
+      var amudText = parsed.amud === 'א' ? 'עמוד א׳' : 'עמוד ב׳';
+      var label = parsed.kind === 'sa'
+        ? 'שולחן ערוך ' + parsed.part + ', סימן ' + parsed.dafDisplay + (parsed.seif ? ', סעיף ' + gematriaDisplay(parsed.seif) : '')
+        : 'מסכת ' + parsed.tractate + ', דף ' + parsed.dafDisplay + ' ' + amudText;
+      box.appendChild(el('div', { class: 'parse-preview' }, [ico('check'), label]));
+    } else {
+      box.appendChild(el('div', { class: 'parse-error' }, [ico('alert'), 'לא הצלחתי לנתח את מראה המקום. נסו לדוגמה: "מנחות דף כב." או "חושן משפט יד ב"']));
+    }
+  }
+
+  /* האם ספר מוסתר ברשימה (לפי ההגדרות) */
+  function isHiddenBook(b) {
+    if (state.settings.hideNotFound && !b.loading && !b.tocEntry) return true;
+    if (state.settings.hideLinked && b.linked) return true;
+    return false;
+  }
+
+  function updateResultsCount() {
+    var visible = state.books.filter(function (b) { return !isHiddenBook(b); }).length;
+    var txt = 'נמצאו ' + visible + ' ספרים ' + parsedLabel();
+    if (state.settings.hideLinked) {
+      var hiddenLinked = state.books.filter(function (b) { return b.linked; }).length;
+      if (!state.linkInfo.ok) txt += ' · לא ניתן היה לאתר מפרשים מקושרים';
+      else if (hiddenLinked > 0) txt += ' · הוסתרו ' + hiddenLinked + ' מפרשים מקושרים';
+    }
+    $('resultsCount').textContent = txt;
+  }
+
+  function bookMatchesFilter(book) {
+    var filterVal = $('bookFilterInput') ? $('bookFilterInput').value.trim() : '';
+    if (!filterVal) return true;
+    var norm = normalizeForMatch(filterVal);
+    return normalizeForMatch(book.title).indexOf(norm) !== -1;
+  }
+
+  function buildStatusNode(book) {
+    if (book.loading) {
+      return el('div', { class: 'book-status status-loading' }, [el('span', { class: 'spinner-sm' }), el('span', null, ['מאתר מיקום...'])]);
+    }
+    if (book.tocEntry) {
+      var entryDisplay = (book.tocEntry.text || '').replace(/<[^>]*>/g, '').trim() + (book.seifNote ? ' · הסעיף ייפתח בעיון' : '');
+      return el('div', { class: 'book-status ' + (book.exact ? 'status-ok' : 'status-near') }, [
+        ico(book.exact ? 'check' : 'info'), el('span', null, [entryDisplay])
+      ]);
+    }
+    return el('div', { class: 'book-status status-warn' }, [ico('alert'), el('span', null, ['לא נמצא מיקום מדויק, יפתח מתחילת הספר'])]);
+  }
+
+  /* עדכון שורה בודדת כשהמיקום שלה נמצא, בלי לבנות מחדש את כל הרשימה */
+  function updateBookRow(book) {
+    if (state.books.indexOf(book) === -1) return;
+    var row = book._row;
+    if (!row || !row.isConnected) { renderResultsList(); return; }
+    var old = row.querySelector('.book-status');
+    if (old) old.replaceWith(buildStatusNode(book));
+    var hide = isHiddenBook(book) || !bookMatchesFilter(book);
+    row.classList.toggle('not-found-hidden', hide);
+    updateResultsCount();
+    updateSelCount();
+  }
+
+  function updateSelCount() {
+    var n = state.books.filter(function (b) {
+      return b.checked && !isHiddenBook(b);
+    }).length;
+    $('selCount').textContent = n + ' נבחרו';
+    $('openAllBtn').disabled = n === 0;
+    $('readHereBtn').disabled = n === 0;
+  }
+
+  function renderResultsList() {
+    var list = $('resultsList');
+    list.innerHTML = '';
+
+    if (state.books.length === 0) {
+      var big = el('div', { class: 'big' }, []);
+      big.appendChild(ico('book'));
+      list.appendChild(el('div', { class: 'empty-state', id: 'emptyState' }, [
+        big,
+        el('b', null, ['איתור מפרשים']),
+        el('span', null, ['הקלידו מסכת ודף, או חלק בשולחן ערוך וסימן, ולחצו "חיפוש"'])
+      ]));
+      $('resultsToolbar').style.display = 'none';
+      $('bookFilterBar').classList.remove('visible');
+      $('actionBar').hidden = true;
+      return;
+    }
+
+    $('resultsToolbar').style.display = 'flex';
+    $('bookFilterBar').classList.add('visible');
+    $('actionBar').hidden = false;
+    $('eynOpenBtn').hidden = !(state.parsed && state.parsed.kind !== 'sa');
+    updateResultsCount();
+
+    state.books.forEach(function (book, idx) {
+      var statusNode = buildStatusNode(book);
+
+      var overrideBtn = el('button', {
+        class: 'icon-btn', title: 'בחירת מיקום מדויק מתוך תוכן העניינים',
+        onClick: function (ev) { ev.stopPropagation(); openTocOverride(idx); }
+      }, [ico('list')]);
+
+      var checkbox = el('input', { type: 'checkbox' });
+      checkbox.checked = book.checked;
+      checkbox.addEventListener('click', function (ev) { ev.stopPropagation(); });
+      checkbox.addEventListener('change', function () {
+        book.checked = checkbox.checked;
+        row.classList.toggle('sel', book.checked);
+        updateSelCount();
+        checkSelectionDirty();
+      });
+
+      var hideRow = isHiddenBook(book) || !bookMatchesFilter(book);
+
+      var row = el('div', { class: 'book-row' + (book.checked ? ' sel' : '') + (hideRow ? ' not-found-hidden' : '') }, [
+        checkbox,
+        el('div', { class: 'book-info' }, [
+          el('div', { class: 'book-title', title: book.title }, [book.title]),
+          statusNode
+        ]),
+        overrideBtn
+      ]);
+      row.addEventListener('click', function () { checkbox.click(); });
+      book._row = row;
+      list.appendChild(row);
+    });
+    updateSelCount();
+  }
+
+  /* =========================================================================
+   * 9. חיפוש ספרים ואיתור מיקום
+   * ========================================================================= */
+
+  /* מחזיר את קבוצת המפרשים (COMMENTARY) שמקושרים בפועל לספר הבסיס של החיפוש.
+     ok=false אם לא נמצא ספר בסיס או שהקריאה נכשלה (למשל חסרה הרשאה). */
+  async function fetchLinkedCommentators(parsed, candidates) {
+    var wanted = [normalizeForMatch(parsed.tractate)];
+    if (parsed.kind === 'sa') wanted.push(normalizeForMatch('שולחן ערוך ' + parsed.tractate));
+    var bases = candidates.filter(function (b) {
+      return wanted.indexOf(normalizeForMatch(b.title)) !== -1;
+    });
+    if (bases.length === 0) return { ok: false, set: null };
+    var results = await Promise.all(bases.map(function (base) {
+      return Otzaria.call('library.getLinkTargetsSummary', { bookId: base.bookId }).catch(function () { return null; });
+    }));
+    var set = {}, anyOk = false;
+    results.forEach(function (r) {
+      if (r && r.success && r.data && Array.isArray(r.data.targets)) {
+        anyOk = true;
+        r.data.targets.forEach(function (t) {
+          if (String(t.connectionType || '').toUpperCase() === 'COMMENTARY') {
+            set[normalizeForMatch(t.targetTitle)] = true;
+          }
+        });
+      }
+    });
+    return { ok: anyOk, set: anyOk ? set : null };
+  }
+
+  /* טוען (פעם אחת לכל חיפוש, עם מטמון) ומסמן ספרים מקושרים, בלי לחסום את הרשימה */
+  async function ensureLinkInfo() {
+    if (!state.parsed || !state.linkCandidates) return;
+    var key = state.parsed.kind + '|' + state.parsed.tractate;
+    var gen = state.searchGen;
+    if (!state.linkCache[key]) {
+      state.linkCache[key] = fetchLinkedCommentators(state.parsed, state.linkCandidates);
+    }
+    var info = await state.linkCache[key];
+    if (gen !== state.searchGen) return; // חיפוש חדש התחיל בינתיים
+    state.linkInfo = info;
+    state.books.forEach(function (b) {
+      b.linked = !!(info.set && info.set[normalizeForMatch(b.title)]);
+      if (b._row && b._row.isConnected) {
+        b._row.classList.toggle('not-found-hidden', isHiddenBook(b) || !bookMatchesFilter(b));
+      }
+    });
+    updateResultsCount();
+    updateSelCount();
+  }
+
+  async function runSearch() {
+    var raw = $('queryInput').value;
+    var parsed = parseQuery(raw);
+    renderParseFeedback();
+
+    if (!parsed) {
+      state.books = [];
+      renderResultsList();
+      return;
+    }
+    state.parsed = parsed;
+    try { pushRecent(raw, parsed); } catch (e) {}
+    state.selectionDirty = false;
+    if ($('bookFilterInput')) $('bookFilterInput').value = '';
+
+    $('searchBtn').disabled = true;
+    $('actionBar').hidden = true;
+    var list = $('resultsList');
+    list.innerHTML = '';
+    list.appendChild(el('div', { class: 'loading-state' }, ['מחפש ספרים...', el('span', { class: 'spinner-sm' })]));
+    $('resultsToolbar').style.display = 'none';
+
+    try {
+      var resp = await Otzaria.call('library.findBooks', { query: parsed.tractate, limit: parsed.kind === 'sa' ? 300 : 100 });
+      if (!resp.success) {
+        await Otzaria.call('ui.showError', { message: 'החיפוש נכשל: ' + (resp.error && resp.error.message) });
+        state.books = [];
+        renderResultsList();
+        $('searchBtn').disabled = false;
+        return;
+      }
+
+      var needles = [normalizeForMatch('על ' + parsed.tractate)];
+      if (parsed.kind === 'sa') needles.push(normalizeForMatch('על שולחן ערוך ' + parsed.tractate));
+      var filtered = (resp.data || []).filter(function (b) {
+        var nt = normalizeForMatch(b.title);
+        return needles.some(function (n) { return nt.indexOf(n) !== -1; });
+      });
+
+      state.searchGen++;
+      state.linkCandidates = resp.data || [];
+      state.linkInfo = { ok: false, set: null };
+
+      state.books = filtered.map(function (b) {
+        return {
+          bookId: b.bookId, title: b.title, checked: !!state.settings.selectAllDefault,
+          status: 'loading', loading: true, tocEntry: null, exact: false, toc: null,
+          linked: false
+        };
+      });
+
+      // החל בחירה שמורה אם קיימת
+      applyTractateSelection();
+
+      renderResultsList();
+
+      if (state.books.length === 0) {
+        list.innerHTML = '';
+        list.appendChild(el('div', { class: 'empty-state' }, [
+          'לא נמצאו ספרים שבכותרתם "על ' + parsed.tractate + '". ייתכן שאין כאלה בספרייה, או שכתיב המסכת שונה.'
+        ]));
+      } else {
+        if (state.settings.hideLinked) ensureLinkInfo(); // ברקע, במקביל לאיתור המיקומים
+        await resolveAllBooks(state.books);
+      }
+    } catch (e) {
+      await Otzaria.call('ui.showError', { message: 'שגיאה בלתי צפויה בחיפוש' });
+    }
+
+    $('searchBtn').disabled = false;
+  }
+
+  /* טעינת תוכן עניינים עם ניסיונות חוזרים: ספרים אישיים לעיתים נכשלים בפנייה הראשונה (במיוחד כשהרבה פניות רצות במקביל) */
+  var tocPromises = {};
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function fetchTocRobust(book) {
+    var tries = 4, lastIds = [book.bookId];
+    for (var a = 0; a < tries; a++) {
+      try {
+        var r = await Otzaria.call('library.getBookToc', { bookId: book.bookId });
+        if (r && r.success && r.data && r.data.length) return r.data;
+      } catch (e) {}
+      // ניסיון חלופי: איתור מחדש של מזהה הספר לפי שמו
+      if (a === 1) {
+        try {
+          var id2 = await idOfTitle(book.title);
+          if (id2 != null && id2 !== book.bookId) {
+            var r2 = await Otzaria.call('library.getBookToc', { bookId: id2 });
+            if (r2 && r2.success && r2.data && r2.data.length) { book.bookId = id2; return r2.data; }
+          }
+        } catch (e) {}
+      }
+      await wait(250 * (a + 1));
+    }
+    return null;
+  }
+  function ensureBookToc(book) {
+    if (book.toc && book.toc.length) return Promise.resolve(book.toc);
+    if (!tocPromises[book.bookId]) {
+      tocPromises[book.bookId] = fetchTocRobust(book).then(function (t) {
+        delete tocPromises[book.bookId];
+        if (t) book.toc = t;
+        return t;
+      });
+    }
+    return tocPromises[book.bookId];
+  }
+  function applyTocToBook(book) {
+    if (!book.toc || !state.parsed) return;
+    var match = state.parsed.kind === 'sa'
+      ? findSaMatch(book.toc, state.parsed.siman, state.parsed.seif)
+      : findTocMatch(book.toc, state.parsed.daf, state.parsed.amud);
+    if (match) {
+      book.tocEntry = match.entry; book.exact = match.exact;
+      book.openRef = match.openRef || null; book.seifNote = !!match.seifNote;
+    }
+  }
+
+  async function resolveBookLocation(book) {
+    try {
+      await ensureBookToc(book);
+      applyTocToBook(book);
+    } catch (e) {
+      // נכשל בשקט
+    } finally {
+      book.loading = false;
+      updateBookRow(book);
+    }
+  }
+
+  /* טעינת מיקומי הספרים במקבצים קטנים, כדי לא להציף את הקורא בפניות */
+  async function resolveAllBooks(books) {
+    var queue = books.slice(), workers = [];
+    var gen = state.searchGen;
+    for (var w = 0; w < 4; w++) {
+      workers.push((async function () {
+        while (queue.length) {
+          if (gen !== state.searchGen) return;
+          await resolveBookLocation(queue.shift());
+        }
+      })());
+    }
+    await Promise.all(workers);
+  }
+
+  /* =========================================================================
+   * 10. בחירה כוללת
+   * ========================================================================= */
+
+  $('selectAllBtn').addEventListener('click', function () {
+    state.books.forEach(function (b) { b.checked = true; });
+    renderResultsList();
+    checkSelectionDirty();
+  });
+  $('selectNoneBtn').addEventListener('click', function () {
+    state.books.forEach(function (b) { b.checked = false; });
+    renderResultsList();
+    checkSelectionDirty();
+  });
+
+  /* =========================================================================
+   * 11. פתיחה בעיון
+   * ========================================================================= */
+
+  async function openSelectedInIyun() {
+    var selected = state.books.filter(function (b) {
+      if (!b.checked) return false;
+      if (isHiddenBook(b)) return false;
+      return true;
+    });
+    if (selected.length === 0) {
+      await Otzaria.call('ui.showMessage', { message: 'לא נבחרו ספרים לפתיחה' });
+      return;
+    }
+    $('openAllBtn').disabled = true;
+    var opened = 0;
+    for (var i = 0; i < selected.length; i++) {
+      var book = selected[i];
+      try {
+        var okOpen = book.tocEntry
+          ? await openInIyun(book.bookId, book.openRef || book.tocEntry.text, book.tocEntry.index, !!book.openRef)
+          : await openInIyun(book.bookId, null, null, false);
+        if (okOpen) opened++;
+      } catch (e) {}
+    }
+    $('openAllBtn').disabled = false;
+    await Otzaria.call('notifications.showInApp', {
+      message: 'נפתחו ' + opened + ' מתוך ' + selected.length + ' ספרים בעיון',
+      type: opened === selected.length ? 'success' : 'info'
+    }).catch(function(){});
+  }
+
+  /* =========================================================================
+   * 12. תצוגת קריאה בתוך התוסף
+   *
+   * כל פסקה בספר היא "מקטע" (reader.getSectionTextMap) והאינדקס שלו הוא
+   * ה-index שבתוכן העניינים. נטענים מקטעים סביב היעד, וגלילה לקצה אחד הוא
+   * טוענת עוד מקטעים משם. אין חיפוש טקסט ואין ניחושים.
+   * ========================================================================= */
+
+  var SAFE_TAGS = { B: 1, I: 1, U: 1, BIG: 1, SMALL: 1, SUP: 1, SUB: 1, STRONG: 1, EM: 1, BR: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1 };
+  function escHtml(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function cleanHtml(h) {
+    var body = new DOMParser().parseFromString('<body>' + h + '</body>', 'text/html').body;
+    function walk(n) {
+      var o = '';
+      n.childNodes.forEach(function (c) {
+        if (c.nodeType === 3) o += escHtml(c.textContent);
+        else if (c.nodeType === 1) {
+          var t = c.tagName, inner = walk(c), l = t.toLowerCase();
+          o += SAFE_TAGS[t] ? (t === 'BR' ? '<br>' : '<' + l + '>' + inner + '</' + l + '>') : inner;
+        }
+      });
+      return o;
+    }
+    return walk(body);
+  }
+  /* sourceText (אם הגיע יחד עם rendered ויש בו ניקוד) — בלי להמתין לטעינת הטקסט הגולמי */
+  function pickSrc(d, t) {
+    try {
+      if (!d || typeof d !== 'object' || typeof d.sourceText !== 'string' || !/[\u0591-\u05C7]/.test(d.sourceText) || /[\u0591-\u05C7]/.test(t || '')) return null;
+      var h = cleanHtml(d.sourceText);
+      return nrmL(textOfHtml(h)) === nrmL(t) ? h : null;
+    } catch (e) { return null; }
+  }
+  function pickText(d) {
+    if (typeof d === 'string') return d;
+    if (!d) return null;
+    var v = d.renderedText != null ? d.renderedText : (d.sourceText != null ? d.sourceText : d.text);
+    if (v != null) return v;
+    var e = Object.keys(d).filter(function (k) { return /text/i.test(k) && typeof d[k] === 'string'; })[0];
+    return e ? d[e] : null;
+  }
+
+  /* ---- טקסט גולמי עם תגיות (הרמ"א באותיות קטנות וכו'), לשולחן ערוך בלבד.
+     שכבת getSectionTextMap מחזירה טקסט נקי, ולכן קוראים את הספר דרך library.getBookContent
+     ומתאימים כל פסקה לשורה הגולמית לפי האותיות, כמו בתוסף "קורא ספרים" ---- */
+  var RAWS = {}, RCH = 5000;
+  var nrmL = function (x) { return String(x || '').replace(/[^\p{L}\p{N}]/gu, ''); };
+  var textOfHtml = function (h) { return new DOMParser().parseFromString('<body>' + h + '</body>', 'text/html').body.textContent; };
+  var rStr = function (r) { return r && r.success ? (typeof r.data === 'string' ? r.data : (r.data && (r.data.text || r.data.content)) || '') : null; };
+  var rSleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  async function rawSeq(id) {
+    var off = 0, buf = [], last = '';
+    for (var n = 0; n < 6000; n++) {
+      var s = rStr(await Otzaria.call('library.getBookContent', { bookId: id, offset: off, limit: RCH }));
+      if (s === null) { if (!off) return null; break; }
+      if (!s || (s.length > 200 && s === last)) break;
+      buf.push(s); off += s.length; last = s;
+    }
+    return buf.join('');
+  }
+  async function rawAll(id) {
+    var parts = [], next = 0, endIdx = Infinity, failed = false;
+    async function worker() {
+      while (true) {
+        var i = next++;
+        if (i > endIdx || failed) return;
+        if (i > 700) { failed = true; return; }   // ספר גדול מאוד: לא טוענים את כולו ברקע
+        var s = null;
+        for (var t = 0; t < 3; t++) { s = rStr(await Otzaria.call('library.getBookContent', { bookId: id, offset: i * RCH, limit: RCH })); if (s !== null) break; if (!i) break; await rSleep(80); }
+        if (s === null) { if (!i) failed = true; else endIdx = Math.min(endIdx, i - 1); return; }
+        parts[i] = s; if (s.length < RCH) endIdx = Math.min(endIdx, i);
+      }
+    }
+    await Promise.all([0, 1, 2, 3, 4, 5].map(worker));
+    if (failed) return null;
+    var last = Math.min(endIdx, parts.length - 1);
+    for (var i = 0; i <= last; i++) if (parts[i] === undefined || (i < last && parts[i].length !== RCH)) return rawSeq(id);
+    return parts.slice(0, last + 1).join('');
+  }
+  function wantRaw(tab) { return true; }   // הטקסט הגולמי כולל ניקוד; שכבת rendered מוסרת אותו
+  function ensureRawFor(tab) {
+    if (!wantRaw(tab) || RAWS[tab.bookId]) return;
+    var R = RAWS[tab.bookId] = { lines: null, ne: null, mode: null };
+    R.p = (async function () {
+      try {
+        var text = await rawAll(tab.bookId);
+        if (!text) return;
+        R.lines = text.split('\n').map(function (x) { return x.replace(/\r$/, ''); });
+        R.ne = R.lines.filter(function (x) { return x.trim() !== ''; });
+        var ct = curTab();
+        if (ct && ct.bookId === tab.bookId) upgradeSecs();
+      } catch (e) {}
+      return R;
+    })();
+    return R.p;
+  }
+  /* גיבוי: כשקריאת המקטעים דרך הקורא נכשלת (למשל כשהספר פתוח באוצריא במקום אחר) — קוראים את הטקסט ישירות מהספרייה */
+  /* גיבוי שני, כמו בתוסף ההוא: תוכן לפי שם הספר ומספר השורה (getLinkContent), בלי תלות במזהה הספר או במצב הפתיחה באוצריא */
+  var BOOK_TITLES = {};
+  async function linkSecs(bookId, a, b) {
+    var title = BOOK_TITLES[bookId], out = [];
+    if (!title) return out;
+    for (var i = a; i <= b; i += 25) {
+      var e = Math.min(b, i + 24), links = [];
+      for (var k = i; k <= e; k++) links.push({ targetTitle: title, targetLine: k, targetLineEnd: k });
+      var items = [];
+      try {
+        var r = await Otzaria.call('library.getLinkContent', { links: links });
+        items = r && r.success && r.data && r.data.items ? r.data.items : [];
+      } catch (er) {}
+      var got = 0;
+      for (var j = 0; j < links.length; j++) {
+        var c = items[j] && typeof items[j].content === 'string' ? items[j].content : null;
+        if (c === null) break;
+        out.push({ i: i + j, t: textOfHtml(cleanHtml(c)), r: null }); got++;
+      }
+      if (got < links.length) break;
+    }
+    return out;
+  }
+  async function rawSecs(bookId, a, b) {
+    var R = RAWS[bookId];
+    if (!R) { ensureRawFor({ bookId: bookId, title: '' }); R = RAWS[bookId]; }
+    if (R && R.p) { try { await R.p; } catch (e) {} }
+    if (!R || !R.lines) return linkSecs(bookId, a, b);
+    var src = R.mode === 1 ? R.ne : R.lines, out = [];
+    for (var i = a; i <= b && i < src.length; i++) { var ch = cleanHtml(src[i] || ''); out.push({ i: i, t: textOfHtml(ch), r: ch }); }
+    return out;
+  }
+  function richFor(tab, s) {
+    var R = RAWS[tab.bookId];
+    if (!R || !R.lines || s.t == null) return null;
+    var want = nrmL(s.t);
+    if (!want) return null;
+    var cand = R.mode === 0 ? [[0, R.lines[s.i]]] : R.mode === 1 ? [[1, R.ne[s.i]]] : [[0, R.lines[s.i]], [1, R.ne[s.i]]];
+    for (var k = 0; k < cand.length; k++) {
+      var ln = cand[k][1];
+      if (!ln) continue;
+      var h = cleanHtml(ln);
+      if (nrmL(textOfHtml(h)) === want) { R.mode = cand[k][0]; return h; }
+    }
+    return null;
+  }
+  var NIKUD_RE_G = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
+  function stripN(h) { return state.nikud === false ? String(h == null ? '' : h).replace(NIKUD_RE_G, '') : h; }
+  function innerOf(tab, s) {
+    var inner = richFor(tab, s) || s.r || cleanHtml(s.t);
+    if (tab.mark && s.i >= tab.mark.from && s.i <= tab.mark.to) inner = markHtml(inner, tab.mark.src);
+    return stripN(inner);
+  }
+  /* אחרי שהטקסט הגולמי הגיע: מחליפים את הפסקאות שכבר מוצגות, בלי להזיז את הגלילה */
+  function upgradeSecs() {
+    var tab = curTab(), box = $('secs');
+    if (!tab || !box || !RAWS[tab.bookId] || !RAWS[tab.bookId].lines) return;
+    var wrap = document.querySelector('.reader-content-wrap'), wt = wrap.getBoundingClientRect().top;
+    var els = Array.prototype.slice.call(box.querySelectorAll('.sec'));
+    var ref = els.filter(function (e) { return e.getBoundingClientRect().bottom > wt + 4; })[0];
+    var y0 = ref ? ref.getBoundingClientRect().top : 0, by = {};
+    tab.secs.forEach(function (x) { by[x.i] = x; });
+    els.forEach(function (e) { var sc = by[parseInt(e.getAttribute('data-i'), 10)]; if (sc) e.innerHTML = innerOf(tab, sc); });
+    if (ref) wrap.scrollTop += ref.getBoundingClientRect().top - y0;
+    applyCurMark(tab, false);
+  }
+
+  /* טוען מקטעים [a..b] ברצף; נעצר בכשל הראשון */
+  async function fetchRangeApi(bookId, a, b) {
+    var out = [];
+    for (var i = a; i <= b; i += 10) {
+      var n = Math.min(10, b - i + 1), calls = [];
+      for (var k = 0; k < n; k++) {
+        calls.push(Otzaria.call('reader.getSectionTextMap', { bookId: bookId, sectionIndex: i + k, layer: 'rendered' }).catch(function (e) { return { success: false, error: e }; }));
+      }
+      var rs = await Promise.all(calls);
+      for (var j = 0; j < rs.length; j++) {
+        var t = rs[j] && rs[j].success && rs[j].data ? pickText(rs[j].data) : null;
+        if (t == null) return { out: out, full: false, err: rs[j] && rs[j].error };
+        out.push({ i: i + j, t: t, r: pickSrc(rs[j].data, t) });
+      }
+    }
+    return { out: out, full: true };
+  }
+
+  /* ===== קריאה ישירה מהספרייה, כמו בתוסף "הלכה בש"ס": מתחילים מכותרת בתוכן העניינים (section) וממשיכים בקטעים רציפים.
+     כך אין צורך לטעון ספר שלם, אפשר לגלול קדימה ואחורה (כל כותרת קודמת נקראת לפי הצורך), והעיצוב (רמ"א בכתב קטן, ניקוד) נשמר. ===== */
+  var TOCC = {}, STREAMS = {};
+  async function tocOf(bookId) {
+    if (TOCC[bookId]) return TOCC[bookId];
+    for (var a = 0; a < 3; a++) {
+      try {
+        var r = await Otzaria.call('library.getBookToc', { bookId: bookId });
+        if (r && r.success && r.data && r.data.length) {
+          TOCC[bookId] = r.data.filter(function (e) { return e && typeof e.index === 'number' && e.text; }).sort(function (x, y) { return x.index - y.index; });
+          return TOCC[bookId];
+        }
+      } catch (e) {}
+      await wait(150 * (a + 1));
+    }
+    TOCC[bookId] = [];
+    return TOCC[bookId];
+  }
+  /* שורות a..b (אינדקסים) כ-HTML גולמי; null אם אי אפשר לסמוך על הקפיצה לכותרת */
+  async function streamLines(bookId, a, b) {
+    var toc = await tocOf(bookId), E = null, i;
+    for (i = 0; i < toc.length; i++) { if (toc[i].index <= a) E = toc[i]; else break; }
+    if (E) {
+      var nt = normalizeForMatch(E.text);
+      for (i = 0; i < toc.length; i++) if (toc[i] !== E && normalizeForMatch(toc[i].text) === nt) return null;   // כותרת כפולה: הקפיצה אינה חד-משמעית
+    } else if (toc.length && toc[0].index > a) {
+      E = { index: 0, text: null };
+    } else if (!toc.length) return null;
+    var key = bookId + ':' + E.index, S = STREAMS[key] || (STREAMS[key] = { text: '', off: 0, done: false, bad: false, chunks: 0 });
+    if (S.bad) return null;
+    var need = b - E.index + 1;
+    while (!S.done && S.text.split('\n').length - 1 < need) {
+      if (S.chunks++ > 200) { S.bad = !S.text; break; }
+      var p = { bookId: bookId, offset: S.off, limit: RCH };
+      if (E.text) p.section = E.text;
+      var got = rStr(await Otzaria.call('library.getBookContent', p));
+      if (got === null) { if (!S.text) S.bad = true; break; }
+      S.text += got; S.off += got.length;
+      if (got.length < RCH) S.done = true;
+    }
+    if (S.bad) return null;
+    var lines = S.text.split('\n');
+    if (!S.done) lines.pop();
+    if (E.text && S.ok === undefined) {
+      var f = nrmL(textOfHtml(cleanHtml(lines[0] || ''))), h = nrmL(E.text);
+      S.ok = !!f && !!h && (f.indexOf(h) >= 0 || h.indexOf(f) >= 0);
+      if (!S.ok) { S.bad = true; return null; }
+    }
+    var out = [];
+    for (i = a; i <= b; i++) {
+      var k = i - E.index;
+      if (k < 0 || k >= lines.length) break;
+      out.push({ i: i, html: lines[k].replace(/\r$/, '') });
+    }
+    return out;
+  }
+  async function streamSecs(bookId, a, b) {
+    var sl = await streamLines(bookId, a, b), out = [];
+    (sl || []).forEach(function (x) { var c = cleanHtml(x.html); out.push({ i: x.i, t: textOfHtml(c), r: c }); });
+    return out;
+  }
+
+  async function fetchRange(bookId, a, b) {
+    var r = await fetchRangeApi(bookId, a, b);
+    BOOK_TITLES[bookId] = BOOK_TITLES[bookId] || (state.tabs.filter(function (t) { return t.bookId === bookId; })[0] || {}).title;
+    if (r.out.length) {
+      try {   // העיצוב (כתב קטן לרמ"א, ניקוד) מהטקסט הגולמי, רק כשהאותיות תואמות בדיוק את מה שהקורא החזיר
+        var sl = await streamLines(bookId, r.out[0].i, r.out[r.out.length - 1].i), m = {};
+        (sl || []).forEach(function (x) { m[x.i] = x.html; });
+        r.out.forEach(function (sc) {
+          if (m[sc.i] == null) return;
+          var c = cleanHtml(m[sc.i]), w = nrmL(sc.t), cw = nrmL(textOfHtml(c));
+          if (w && cw === w) sc.r = c;
+          else if (!w && cw) { sc.t = textOfHtml(c); sc.r = c; }   // הקורא החזיר מקטע ריק (למשל כשהספר פתוח במקום אחר) — משלימים מהספרייה
+        });
+        var blanks = r.out.filter(function (x) { return !nrmL(x.t); });
+        if (!sl && blanks.length && blanks.length * 2 >= r.out.length) {   // כותרות כפולות / קפיצה לא אמינה: טעינה מלאה של הספר
+          var rw = await rawSecs(bookId, r.out[0].i, r.out[r.out.length - 1].i), mm = {};
+          rw.forEach(function (x) { mm[x.i] = x; });
+          r.out.forEach(function (sc) { var x = mm[sc.i]; if (x && !nrmL(sc.t) && nrmL(x.t)) { sc.t = x.t; sc.r = x.r; } });
+        }
+      } catch (e) {}
+    }
+    if (r.full) return r;
+    var from = a + r.out.length, extra = [];
+    try { extra = await streamSecs(bookId, from, b); } catch (e) {}
+    if (!extra.length) { try { extra = await rawSecs(bookId, from, b); } catch (e) {} }
+    if (!extra.length) return r;
+    var out = r.out.concat(extra);
+    return { out: out, full: out.length === b - a + 1 };
+  }
+
+  /* מקטעים שמופיעים בתוכן העניינים הם כותרות */
+  function headsFrom(toc) {
+    var h = {};
+    (toc || []).forEach(function (e) { if (typeof e.index === 'number') h[e.index] = true; });
+    return h;
+  }
+  function shortTitle(t) { return String(t || '').replace(/\s+על\s+.*$/, '').trim() || String(t || ''); }
+
+  function secHtml(tab, s) {
+    var inner = innerOf(tab, s);
+    return '<div class="sec' + (tab.heads && tab.heads[s.i] ? ' head' : '') + (ey.open ? (ey.pick === s.i ? ' pick' : '') : (tab.hit === s.i ? ' hit' : '')) + '" data-i="' + s.i + '">' + inner + '</div>';
+  }
+
+  function makeTab(book) {
+    BOOK_TITLES[book.bookId] = book.title;
+    var has = book.tocEntry && typeof book.tocEntry.index === 'number';
+    var idx = has ? book.tocEntry.index : 0;
+    return {
+      bookId: book.bookId, title: book.title,
+      refText: book.tocEntry ? book.tocEntry.text : null,
+      refIndex: has ? idx : null, hit: has ? idx : null,
+      approximate: !book.exact, openRef: book.openRef || null,
+      toc: book.toc || null, heads: book.toc ? headsFrom(book.toc) : null,
+      first: Math.max(0, idx - 8), last: idx + 25,
+      secs: [], loaded: false, loading: false, error: false,
+      atStart: false, atEnd: false, busy: false, scroll: null, gen: 0,
+      // לחיפוש בדף הנבחר
+      kind: state.parsed ? state.parsed.kind : null,
+      siman: state.parsed ? state.parsed.siman : null,
+      entryRef: book.tocEntry || null, pageEntry: null, page: null, mark: null
+    };
+  }
+
+  /* פתיחה בעיון, גם כשהספר כבר פתוח במקום אחר: openBook עם navigateToPositionIfReused קופץ למיקום בכרטיסייה הקיימת.
+     כשצריך הדגשת סעיף (openRef) מנסים קודם openBookAtRef, ואם נכשל — openBook. */
+  async function iyunCall(m, p) {
+    try { var r = await Otzaria.call(m, p); return !(r && r.success === false); } catch (e) { return false; }
+  }
+  async function openInIyun(bookId, ref, index, highlight) {
+    var hasIdx = typeof index === 'number';
+    var viaBook = function () { return iyunCall('reader.openBook', { bookId: bookId, index: hasIdx ? index : 0, navigateToPositionIfReused: true, markSection: hasIdx }); };
+    var viaRef = function () { return iyunCall('reader.openBookAtRef', { bookId: bookId, ref: ref, index: index, highlight: !!highlight }); };
+    if (!ref && !hasIdx) return viaBook();
+    if (highlight) return (await viaRef()) || (await viaBook());
+    return (await viaBook()) || (hasIdx || ref ? await viaRef() : false);
+  }
+
+  async function readSelectedHere() {
+    var selected = state.books.filter(function (b) {
+      if (!b.checked) return false;
+      if (isHiddenBook(b)) return false;
+      return true;
+    });
+    if (selected.length === 0) {
+      await Otzaria.call('ui.showMessage', { message: 'לא נבחרו ספרים לקריאה' });
+      return;
+    }
+    eynExit();
+    state.tabs = selected.map(makeTab);
+    state.activeTabIndex = -1;
+    resetReaderSearch();
+    showReaderView();
+    setActiveTab(0);
+  }
+
+  /* הספר נטען רק כשהלשונית שלו נפתחת */
+  async function ensureTabLoaded(tab) {
+    if (tab.loaded || tab.loading) return;
+    tab.loading = true;
+    var gen = tab.gen;
+    if (tab.title) BOOK_TITLES[tab.bookId] = tab.title;
+    var r = await fetchRange(tab.bookId, tab.first, tab.last);
+    if (gen !== tab.gen) return;
+    if (!tab.heads) {
+      try { tab.heads = headsFrom(await getTabToc(tab)); } catch (e) { tab.heads = {}; }
+      if (gen !== tab.gen) return;
+    }
+    tab.loading = false; tab.loaded = true;
+    if (!r.out.length) {
+      tab.error = true;
+    } else {
+      tab.secs = r.out;
+      tab.atStart = tab.first === 0;
+      tab.atEnd = !r.full;
+      tab.last = r.out[r.out.length - 1].i;
+    }
+    if (curTab() === tab) {
+      renderActiveTabContent();
+      positionTab(tab);
+    }
+  }
+
+  var tabsMenuOpen = false;
+
+  /* לשוניות בסגנון כרום: מוצגות רק אלה שנכנסות בשורה (הפעילה תמיד ביניהן), והשאר ברשימה שנפתחת בלחיצה */
+  function renderTabsBar() {
+    var bar = $('tabsBar');
+    bar.innerHTML = '';
+    var n = state.tabs.length, act = state.activeTabIndex;
+    if (!n) { tabsMenuOpen = false; return; }
+    var flow = el('div', { class: 'tabs-flow' });
+    var items = state.tabs.map(function (tab, idx) {
+      var closeBtn = el('span', { class: 'tab-close', title: 'סגור', onClick: function (ev) { ev.stopPropagation(); closeTab(idx); } }, [ico('x')]);
+      return el('div', {
+        class: 'tab-item' + (idx === act ? ' active' : ''),
+        title: tab.title,
+        onClick: function () { tabsMenuOpen = false; leaveResults(); setActiveTab(idx); }
+      }, [el('span', { class: 'tab-title', text: shortTitle(tab.title) }), closeBtn]);
+    });
+    items.forEach(function (it) { flow.appendChild(it); });
+    bar.appendChild(flow);
+
+    var hiddenIdx = [];
+    var avail = bar.clientWidth;
+    if (avail > 0) {
+      var w = items.map(function (it) { return it.offsetWidth; });
+      var total = w.reduce(function (x, y) { return x + y; }, 0);
+      if (total > avail) {
+        var more = el('button', { class: 'tabs-more' + (tabsMenuOpen ? ' open' : ''), title: 'ספרים נוספים' }, [ico('down'), el('span', { text: 'עוד ' + n + ' ספרים' })]);
+        bar.appendChild(more);
+        var budget = avail - more.offsetWidth - 12;
+        var keep = {}, used = 0;
+        if (act >= 0 && act < n) { keep[act] = true; used += w[act]; }
+        for (var i = 0; i < n; i++) {
+          if (i === act) continue;
+          if (used + w[i] > budget) break;
+          keep[i] = true; used += w[i];
+        }
+        items.forEach(function (it, i) { if (!keep[i]) { flow.removeChild(it); hiddenIdx.push(i); } });
+        more.lastChild.textContent = 'עוד ' + hiddenIdx.length + ' ספרים';
+        more.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          tabsMenuOpen = !tabsMenuOpen;
+          renderTabsBar();
+        });
+      }
+    }
+    if (!hiddenIdx.length) tabsMenuOpen = false;
+
+    // קו הפרדה רק בין לשוניות לא פעילות
+    var vis = items.filter(function (it) { return it.parentNode === flow; });
+    vis.forEach(function (it, j) {
+      var nx = vis[j + 1];
+      if (it.classList.contains('active') || !nx || nx.classList.contains('active')) it.classList.add('nosep');
+    });
+
+    if (tabsMenuOpen && hiddenIdx.length) {
+      var menu = el('div', { class: 'tabs-menu' });
+      hiddenIdx.forEach(function (idx) {
+        var tab = state.tabs[idx];
+        var closeBtn = el('span', { class: 'tab-close', title: 'סגור', onClick: function (ev) { ev.stopPropagation(); closeTab(idx); } }, [ico('x')]);
+        menu.appendChild(el('div', {
+          class: 'tabs-menu-item', title: tab.title,
+          onClick: function () { tabsMenuOpen = false; leaveResults(); setActiveTab(idx); }
+        }, [el('span', { class: 'tab-title', text: shortTitle(tab.title) }), closeBtn]));
+      });
+      bar.appendChild(menu);
+    }
+  }
+
+  (function () {
+    var lastW = -1;
+    new ResizeObserver(function () {
+      var w = $('tabsBar').clientWidth;
+      if (w === lastW) return;
+      lastW = w;
+      if (state.tabs.length) renderTabsBar();
+    }).observe($('tabsBar'));
+    document.addEventListener('mousedown', function (ev) {
+      if (tabsMenuOpen && !(ev.target.closest && ev.target.closest('#tabsBar'))) { tabsMenuOpen = false; renderTabsBar(); }
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && tabsMenuOpen) { tabsMenuOpen = false; renderTabsBar(); }
+    });
+  })();
+
+  function closeTab(idx) {
+    var act = state.activeTabIndex;
+    state.tabs.splice(idx, 1);
+    if (!state.tabs.length) { state.activeTabIndex = -1; tabsMenuOpen = false; backToSearch(); return; }
+    if (idx === act) { setActiveTab(Math.min(idx, state.tabs.length - 1)); return; }
+    if (idx < act) state.activeTabIndex = act - 1;
+    renderTabsBar();
+  }
+
+  function setActiveTab(idx) {
+    state.activeTabIndex = idx;
+    renderTabsBar();
+    renderActiveTabContent();
+    var t = state.tabs[idx];
+    if (t && t.loaded && !t.error) positionTab(t);
+    updateIyunBtn();
+    updateHeaderTitles();
+    if (rs.scope === 'current' && $('rsInput').value.trim()) runReaderSearch();
+  }
+
+  var DEFAULT_TITLE = 'על הדף';
+  var DEFAULT_SUBTITLE = 'מפרשים על הש"ס והשולחן ערוך לפי מקום';
+
+  /* כותרת עליונה במצב קריאה: "על מנחות כב." ומתחת שם הספר המוצג */
+  function readingTitle() {
+    var p = state.parsed;
+    if (!p) return DEFAULT_TITLE;
+    var num = numberToHebrewLetters(p.daf) || String(p.daf);
+    if (p.kind === 'sa') {
+      return 'על שולחן ערוך ' + p.part + ' ' + num + (p.seif ? ' ' + (numberToHebrewLetters(p.seif) || p.seif) : '');
+    }
+    return 'על ' + p.tractate + ' ' + num + (p.amud === 'ב' ? ':' : '.');
+  }
+
+  function updateHeaderTitles() {
+    var t = $('appTitle'), st = $('appSubtitle');
+    if (!document.body.classList.contains('reading')) {
+      t.textContent = DEFAULT_TITLE;
+      st.textContent = DEFAULT_SUBTITLE;
+      return;
+    }
+    var tab = curTab();
+    t.textContent = readingTitle();
+    st.textContent = tab ? tab.title : '';
+    if (ey.open && tab) eyUpdateSub();
+    $('pgPrev').disabled = !pageNeighbor(-1);
+    $('pgNext').disabled = !pageNeighbor(1);
+  }
+
+  function updateIyunBtn() {
+    var tab = curTab();
+    $('openInIyunBtn').style.display = tab ? 'inline-flex' : 'none';
+    $('tocBtn').style.display = tab ? 'inline-flex' : 'none';
+    $('eynBtn').style.display = ((state.tabs.length || ey.open) && state.parsed && state.parsed.kind !== 'sa') ? 'inline-flex' : 'none';
+  }
+
+  function renderActiveTabContent() {
+    var content = $('readerContent');
+    content.innerHTML = '';
+    var tab = curTab();
+    if (!tab) {
+      if (ey.open) content.appendChild(el('div', { class: 'eyn-hint' }, ['בחרו כרטיס מהתפריט כדי לפתוח את המקור']));
+      return;
+    }
+
+    if (!tab.loaded) {
+      content.appendChild(el('div', { class: 'loading-state' }, [el('span', { class: 'spinner-sm' }), 'טוען...']));
+      ensureTabLoaded(tab);
+      return;
+    }
+    if (tab.error) {
+      content.appendChild(el('div', { class: 'empty-state' }, [
+        'לא ניתן להציג את הספר כאן (ייתכן שזה ספר PDF). אפשר לפתוח אותו בעיון.'
+      ]));
+      return;
+    }
+    if (tab.approximate) {
+      content.appendChild(el('div', { class: 'reader-note' }, [ico('info'),
+        'לא נמצא מיקום מדויק לדף המבוקש בתוכן העניינים של ספר זה, ולכן מוצגת תחילת הספר. אפשר לבחור מיקום ידנית מרשימת הספרים או דרך כפתור תוכן העניינים.'
+      ]));
+    }
+    if (tab.openRef && !tab.approximate) {
+      content.appendChild(el('div', { class: 'reader-note' }, [ico('info'),
+        'הסעיף שביקשתם אינו מופיע בתוכן העניינים של ספר זה, ולכן מוצגת תחילת הסימן. כפתור "פתח בעיון" ינסה לקפוץ ישירות אליו.'
+      ]));
+    }
+    var box = el('div', { id: 'secs' });
+    box.innerHTML = tab.secs.map(function (s) { return secHtml(tab, s); }).join('');
+    content.appendChild(box);
+  }
+
+  /* מיקום הגלילה: אחרי מעבר לשונית חוזרים למקום שבו עזבנו, ובפתיחה ראשונה קופצים ליעד */
+  function positionTab(tab) {
+    var wrap = document.querySelector('.reader-content-wrap');
+    if (tab.scroll != null) {
+      wrap.scrollTop = tab.scroll;
+    } else {
+      var h = $('readerContent').querySelector('.hit,.pick');
+      if (h) h.scrollIntoView({ block: 'start' }); else wrap.scrollTop = 0;
+      tab.scroll = wrap.scrollTop;
+    }
+    applyCurMark(tab, rs.wantScroll); rs.wantScroll = false;
+    setTimeout(function () { tabMore(tab); }, 0);
+  }
+
+  /* טעינת מקטעים נוספים כשמתקרבים לאחד הקצוות */
+  async function tabMore(tab) {
+    if (tab.busy || !tab.loaded || tab.error) return;
+    if (curTab() !== tab) return;
+    var wrap = document.querySelector('.reader-content-wrap'), box = $('secs');
+    if (!box) return;
+    var gen = tab.gen, again = false;
+
+    if (wrap.scrollTop < 150 && !tab.atStart) {
+      tab.busy = true;
+      var a = Math.max(0, tab.first - 25);
+      var r = await fetchRange(tab.bookId, a, tab.first - 1);
+      if (gen === tab.gen) {
+        if (r.full && r.out.length) {
+          tab.secs = r.out.concat(tab.secs);
+          tab.first = a;
+          if (a === 0) tab.atStart = true;
+          if (curTab() === tab && $('secs') === box) {
+            var f0 = box.firstElementChild, y0 = f0 ? f0.getBoundingClientRect().top : 0;
+            box.insertAdjacentHTML('afterbegin', r.out.map(function (s) { return secHtml(tab, s); }).join(''));
+            if (f0) wrap.scrollTop += f0.getBoundingClientRect().top - y0;
+          }
+          again = true;
+        } else {
+          tab.atStart = true;
+        }
+      }
+      tab.busy = false;
+    } else if (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 300 && !tab.atEnd) {
+      tab.busy = true;
+      var r2 = await fetchRange(tab.bookId, tab.last + 1, tab.last + 25);
+      if (gen === tab.gen) {
+        if (r2.out.length) {
+          tab.secs = tab.secs.concat(r2.out);
+          tab.last = r2.out[r2.out.length - 1].i;
+          if (curTab() === tab && $('secs') === box) {
+            box.insertAdjacentHTML('beforeend', r2.out.map(function (s) { return secHtml(tab, s); }).join(''));
+          }
+          again = true;
+        }
+        if (!r2.full) tab.atEnd = true;
+      }
+      tab.busy = false;
+    }
+    if (again) setTimeout(function () { tabMore(tab); }, 0);
+  }
+
+  (function () {
+    var wrap = document.querySelector('.reader-content-wrap');
+    wrap.addEventListener('scroll', function () {
+      var t = curTab();
+      if (!t || !t.loaded || t.error) return;
+      t.scroll = wrap.scrollTop;
+      tabMore(t);
+    });
+  })();
+
+  function showReaderView() {
+    $('searchView').classList.add('hidden');
+    document.body.classList.add('reading');
+    $('readerView').classList.add('active');
+    updateIyunBtn();
+    updateHeaderTitles();
+  }
+
+  function backToSearch() {
+    eynExit();
+    if (rs) { rs.last = null; rs.visited = null; }
+    if (typeof closeResults === 'function') closeResults();
+    $('readerView').classList.remove('active');
+    $('searchView').classList.remove('hidden');
+    document.body.classList.remove('reading');
+    updateHeaderTitles();
+  }
+
+  $('backToSearchBtn').addEventListener('click', backToSearch);
+
+
+  /* ---- מעבר לעמוד הקודם / הבא (או לסימן) עם אותם ספרים פתוחים ---- */
+  var navBusy = false;
+  function pageNeighbor(delta) {
+    var p = state.parsed;
+    if (!p) return null;
+    if (p.kind === 'sa') {
+      var n = p.siman + delta;
+      if (n < 1 || n > 700) return null;
+      return { kind: 'sa', part: p.part, tractate: p.part, siman: n, seif: null, daf: n, amud: 'א', amudSpecified: false, dafDisplay: gematriaDisplay(n) };
+    }
+    var daf = p.daf, amud = p.amud;
+    if (delta > 0) { if (amud === 'א') amud = 'ב'; else { daf++; amud = 'א'; } }
+    else { if (amud === 'ב') amud = 'א'; else { daf--; amud = 'ב'; } }
+    if (daf < 2 || daf > 450) return null;
+    return { tractate: p.tractate, daf: daf, amud: amud, amudSpecified: true, dafDisplay: gematriaDisplay(daf) };
+  }
+  function relocateBook(b, np) {
+    var m = null;
+    if (b.toc) m = np.kind === 'sa' ? findSaMatch(b.toc, np.siman, np.seif) : findTocMatch(b.toc, np.daf, np.amud);
+    b.tocEntry = m ? m.entry : null; b.exact = m ? m.exact : false;
+    b.openRef = m ? (m.openRef || null) : null; b.seifNote = m ? !!m.seifNote : false;
+  }
+  async function pageGo(delta) {
+    var np = pageNeighbor(delta);
+    if (!np || navBusy) return;
+    navBusy = true;
+    try {
+      if (!state.tabs.length) {
+        state.parsed = np;
+        var q0 = np.tractate + ' ' + numberToHebrewLetters(np.daf) + (np.amud === 'ב' ? ':' : '.');
+        $('queryInput').value = q0;
+        Otzaria.call('storage.set', { key: 'lastQuery', value: q0 }).catch(function () {});
+        resetReaderSearch();
+        if (ey.open) { ey.tab = null; ey.pick = null; ey.comm = null; closeComm(); renderActiveTabContent(); eySelect(ey.key); }
+        updateHeaderTitles();
+        return;
+      }
+      var old = state.tabs, act = Math.max(0, state.activeTabIndex), wasEy = ey.open, eyKey = ey.key;
+      state.books.forEach(function (b) { if (b.toc) relocateBook(b, np); });
+      var books = await Promise.all(old.map(async function (tab) {
+        var b = state.books.filter(function (x) { return x.bookId === tab.bookId; })[0];
+        if (!b) b = { bookId: tab.bookId, title: tab.title, toc: null, tocEntry: null, exact: false };
+        if (!b.toc) { b.toc = await getTabToc(tab); relocateBook(b, np); }
+        return b;
+      }));
+      state.parsed = np;
+      var q = np.kind === 'sa' ? np.part + ' ' + (numberToHebrewLetters(np.siman) || np.siman) : np.tractate + ' ' + numberToHebrewLetters(np.daf) + (np.amud === 'ב' ? ':' : '.');
+      $('queryInput').value = q;
+      Otzaria.call('storage.set', { key: 'lastQuery', value: q }).catch(function () {});
+      resetReaderSearch();
+      if (wasEy) { ey.tab = null; ey.pick = null; ey.comm = null; closeComm(); }
+      state.tabs = books.map(makeTab);
+      state.activeTabIndex = -1;
+      setActiveTab(Math.min(act, state.tabs.length - 1));
+      if (wasEy) eySelect(eyKey);
+    } finally { navBusy = false; }
+  }
+  $('pgPrev').addEventListener('click', function () { pageGo(-1); });
+  $('pgNext').addEventListener('click', function () { pageGo(1); });
+
+  /* ---- כפתור "פתח בעיון" בתוך תצוגת הקריאה ---- */
+  $('openInIyunBtn').addEventListener('click', async function () {
+    var tab = curTab();
+    if (!tab) return;
+    // אם ההגדרה מופעלת וספר זה אין לו מיקום — אל תפתח
+    if (state.settings.hideNotFound && !tab.refText) {
+      await Otzaria.call('ui.showMessage', { message: 'ספר זה לא נמצא על הדף ולכן הפתיחה חסומה לפי ההגדרות' }).catch(function(){});
+      return;
+    }
+    try {
+      var okOpen2 = tab.refText
+        ? await openInIyun(tab.bookId, tab.openRef || tab.refText, tab.refIndex, !!tab.openRef)
+        : await openInIyun(tab.bookId, null, null, false);
+      if (!okOpen2) throw new Error('open-failed');
+    } catch (e) {
+      await Otzaria.call('ui.showError', { message: 'לא ניתן היה לפתוח את הספר בעיון' }).catch(function(){});
+    }
+  });
+
+  /* ---- שליטה על גודל הכתב בתצוגת הקריאה ---- */
+  function applyReaderFontSize() {
+    document.documentElement.style.setProperty('--reader-font-size', state.readerFontSize + 'px');
+  }
+
+  function refreshNikud() {
+    var b = $('nikudBtn'); if (b) b.setAttribute('aria-pressed', String(state.nikud !== false));
+    var tab = curTab(), box = $('secs');
+    if (tab && box && tab.secs) {
+      var by = {};
+      tab.secs.forEach(function (x) { by[x.i] = x; });
+      Array.prototype.forEach.call(box.querySelectorAll('.sec'), function (e) {
+        var sc = by[parseInt(e.getAttribute('data-i'), 10)];
+        if (sc) e.innerHTML = innerOf(tab, sc);
+      });
+    }
+    if (ey.open) {
+      Array.prototype.forEach.call(document.querySelectorAll('.eyn-card .gtxt'), function (n) {
+        if (n.dataset.raw == null) n.dataset.raw = n.textContent;
+        n.textContent = stripN(n.dataset.raw);
+      });
+      if (ey.comm && typeof eyLoadComm === 'function' && document.body.classList.contains('comm-on')) eyLoadComm();
+    }
+  }
+  $('nikudBtn').addEventListener('click', function () {
+    state.nikud = state.nikud === false;
+    refreshNikud();
+    Otzaria.call('storage.set', { key: 'showNikud', value: state.nikud }).catch(function () {});
+  });
+
+  $('fontPlusBtn').addEventListener('click', async function () {
+    state.readerFontSize = Math.min(60, state.readerFontSize + 2);
+    state.readerFontSizeSetByUser = true;
+    applyReaderFontSize();
+    try { await Otzaria.call('storage.set', { key: 'readerFontSize', value: state.readerFontSize }); } catch (e) {}
+  });
+  $('fontMinusBtn').addEventListener('click', async function () {
+    state.readerFontSize = Math.max(12, state.readerFontSize - 2);
+    state.readerFontSizeSetByUser = true;
+    applyReaderFontSize();
+    try { await Otzaria.call('storage.set', { key: 'readerFontSize', value: state.readerFontSize }); } catch (e) {}
+  });
+
+  async function getTabToc(tab) {
+    var toc = tab.toc;
+    if (!toc) {
+      var b = state.books.filter(function (x) { return x.bookId === tab.bookId; })[0];
+      toc = b && b.toc;
+    }
+    if (!toc) {
+      try {
+        var r = await Otzaria.call('library.getBookToc', { bookId: tab.bookId });
+        if (r.success) toc = r.data;
+      } catch (e) {}
+    }
+    if (toc) tab.toc = toc;
+    return toc;
+  }
+
+  /* =========================================================================
+   * 13. תוכן עניינים: בחירת מיקום ידנית ודפדוף בתוך הספר
+   * ========================================================================= */
+
+  function openTocDialog(title, toc, initial, onPick) {
+    state.tocOverride = { toc: toc, onPick: onPick };
+    $('tocPopoverTitle').textContent = title;
+    $('tocSearchInput').value = initial || '';
+    renderTocPopoverList(toc, $('tocSearchInput').value);
+    $('tocBackdrop').classList.add('open');
+    $('tocSearchInput').focus();
+  }
+
+  async function openTocOverride(bookIdx) {
+    var book = state.books[bookIdx];
+    if (!book.toc || book.toc.length === 0) {
+      // עדיין לא נטען (או שנכשל): מנסים שוב, וגם משתמשים בתוכן העניינים אם כבר נפתח כלשונית
+      var tabHave = state.tabs.filter(function (t) { return t.bookId === book.bookId && t.toc; })[0];
+      if (tabHave) book.toc = tabHave.toc;
+      else {
+        Otzaria.call('ui.showMessage', { message: 'טוען את תוכן העניינים...' }).catch(function(){});
+        await ensureBookToc(book);
+        if (book.toc && book.toc.length) { applyTocToBook(book); renderResultsList(); }
+      }
+    }
+    if (!book.toc || book.toc.length === 0) {
+      Otzaria.call('ui.showMessage', { message: 'תוכן העניינים של ספר זה אינו זמין' }).catch(function(){});
+      return;
+    }
+    openTocDialog(book.title, book.toc, state.parsed ? numberToHebrewLetters(state.parsed.daf) : '', function (entry) {
+      book.tocEntry = entry; book.exact = true; book.openRef = null; book.seifNote = false;
+      renderResultsList();
+    });
+  }
+
+  /* תוכן העניינים של הספר שפתוח כעת בקורא; בחירה בו טוענת את הקטע הנבחר */
+  async function openTabToc() {
+    var tab = curTab();
+    if (!tab) return;
+    var toc = await getTabToc(tab);
+    if (!toc || toc.length === 0) {
+      Otzaria.call('ui.showMessage', { message: 'תוכן העניינים של ספר זה אינו זמין' }).catch(function(){});
+      return;
+    }
+    tab.toc = toc;
+    openTocDialog(tab.title, toc, '', function (entry) { jumpTabToEntry(tab, entry); });
+  }
+
+  function jumpTabToEntry(tab, entry) {
+    var idx = typeof entry.index === 'number' ? entry.index : 0;
+    tab.pageEntry = entry; tab.page = null; tab.mark = null;
+    tab.refText = entry.text; tab.refIndex = idx; tab.hit = idx; tab.openRef = null;
+    tab.approximate = false; tab.error = false;
+    tab.first = Math.max(0, idx - 8); tab.last = idx + 25;
+    tab.secs = []; tab.loaded = false; tab.loading = false; tab.busy = false;
+    tab.atStart = false; tab.atEnd = false; tab.scroll = null; tab.gen++;
+    if (curTab() === tab) renderActiveTabContent();
+  }
+
+  function renderTocPopoverList(toc, filterText) {
+    var list = $('tocPopoverList');
+    list.innerHTML = '';
+    var norm = normalizeForMatch(filterText || '');
+    var shown = 0, extra = 0;
+    toc.forEach(function (entry) {
+      var entryStripped = (entry.text || '').replace(/<[^>]*>/g, '').trim();
+      if (norm && normalizeForMatch(entryStripped).indexOf(norm) === -1) return;
+      if (shown >= 200) { extra++; return; }
+      shown++;
+      var item = el('div', { class: 'toc-popover-item' }, [entryStripped]);
+      if (!norm && entry.level > 1) item.style.paddingInlineStart = (12 + (entry.level - 1) * 14) + 'px';
+      item.addEventListener('click', function () {
+        var pick = state.tocOverride && state.tocOverride.onPick;
+        closeTocOverride();
+        if (pick) pick(entry);
+      });
+      list.appendChild(item);
+    });
+    if (shown === 0) list.appendChild(el('div', { class: 'empty-state' }, ['לא נמצאו תוצאות']));
+    else if (extra > 0) list.appendChild(el('div', { class: 'toc-popover-more' }, ['מוצגות ' + shown + ' התוצאות הראשונות, הקלידו כדי לסנן']));
+  }
+
+  function closeTocOverride() { $('tocBackdrop').classList.remove('open'); }
+
+  $('tocSearchInput').addEventListener('input', function () {
+    if (!state.tocOverride || !state.tocOverride.toc) return;
+    renderTocPopoverList(state.tocOverride.toc, $('tocSearchInput').value);
+  });
+  $('tocCancelBtn').addEventListener('click', closeTocOverride);
+  $('tocBackdrop').addEventListener('click', function (ev) { if (ev.target === $('tocBackdrop')) closeTocOverride(); });
+  $('tocBtn').addEventListener('click', openTabToc);
+
+  /* =========================================================================
+   * 14. הגדרות
+   * ========================================================================= */
+
+  function openSettings() {
+    $('chkHideNotFound').checked = state.settings.hideNotFound;
+    $('chkSelectAllDefault').checked = state.settings.selectAllDefault;
+    $('chkHideLinked').checked = state.settings.hideLinked;
+    $('settingsBackdrop').classList.add('open');
+  }
+
+  function closeSettings() {
+    $('settingsBackdrop').classList.remove('open');
+  }
+
+  async function saveSettings() {
+    var newHideNotFound = $('chkHideNotFound').checked;
+    state.settings.hideNotFound = newHideNotFound;
+    state.settings.selectAllDefault = $('chkSelectAllDefault').checked;
+    state.settings.hideLinked = $('chkHideLinked').checked;
+    if (state.settings.hideLinked && state.books.length) ensureLinkInfo();
+    closeSettings();
+    renderResultsList(); // עדכן תצוגה לפי ההגדרה החדשה
+    try {
+      await Otzaria.call('storage.set', { key: 'settings', value: JSON.stringify(state.settings) });
+    } catch (e) {}
+  }
+
+  $('settingsBtn').addEventListener('click', openSettings);
+  $('settingsCloseBtn').addEventListener('click', saveSettings);
+  $('settingsBackdrop').addEventListener('click', function (ev) {
+    if (ev.target === $('settingsBackdrop')) saveSettings();
+  });
+
+  // מניעת סגירה בלחיצה על הפופאובר עצמו
+  document.querySelector('.settings-popover').addEventListener('click', function (ev) { ev.stopPropagation(); });
+
+  /* =========================================================================
+   * 15. שמירת בחירה — כפתורים
+   * ========================================================================= */
+
+  $('btnSaveSelection').addEventListener('click', saveTractateSelection);
+
+  /* =========================================================================
+   * 16. חיווט אירועים כלליים
+   * ========================================================================= */
+
+  // סינון ספרים לפי שם
+  $('bookFilterInput').addEventListener('input', renderResultsList);
+
+  $('queryInput').addEventListener('input', renderParseFeedback);
+  $('queryInput').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') runSearch(); });
+  $('searchBtn').addEventListener('click', runSearch);
+  $('openAllBtn').addEventListener('click', openSelectedInIyun);
+  $('readHereBtn').addEventListener('click', readSelectedHere);
+
+  /* =========================================================================
+   * 16ב. חיפוש בדף (או בסימן) הנבחר — בספר הנוכחי או בכל הספרים הפתוחים
+   * ========================================================================= */
+
+  var rs = { last: null, lastScroll: 0, visited: null, pending: false, scope: 'current', gen: 0, open: false, occ: [], pos: -1, tab: null, cur: null, wantScroll: false, timer: null };
+  var PAGE_CAP = 300;                       // מקסימום מקטעים בדף אחד
+  var RS_EXT = '[\\u0591-\\u05C7\\u05F3\\u05F4\'"]*';   // ניקוד וגרשיים בתוך מילה
+  var RS_SEP = '[^\\u05D0-\\u05EA0-9]+';                 // מה שבין מילים
+
+  function rsPattern(q) {
+    var words = normalizeForMatch(q).split(' ').filter(Boolean);
+    if (!words.length) return null;
+    return words.map(function (w) { return w.split('').join(RS_EXT); }).join(RS_SEP) + RS_EXT;
+  }
+
+  function plainOf(raw) {
+    var h = String(raw || '').replace(/<\/?(?:div|p|br|h[1-6]|li|tr|td)[^>]*>/gi, ' ');
+    var t = new DOMParser().parseFromString('<body>' + h + '</body>', 'text/html').body.textContent || '';
+    return t.replace(/\s+/g, ' ').trim();
+  }
+
+  /* סימון תוצאות בתוך HTML מנוקה (רק בטקסט, לא בתגיות) */
+  function markHtml(html, src) {
+    var re = new RegExp(src, 'g');
+    return html.split(/(<[^>]*>)/).map(function (part) {
+      return part.charAt(0) === '<' ? part : part.replace(re, '<mark class="qhit">$&</mark>');
+    }).join('');
+  }
+
+  function snippetOf(plain, src) {
+    var re = new RegExp(src, 'g');
+    var m = re.exec(plain);
+    if (!m) return null;
+    var count = 1;
+    while ((m = re.exec(plain))) { count++; if (!m[0].length) re.lastIndex++; }
+    re.lastIndex = 0;
+    var first = re.exec(plain);
+    var a = Math.max(0, first.index - 70), b = Math.min(plain.length, first.index + first[0].length + 130);
+    var piece = plain.slice(a, b), out = '', last = 0, mm;
+    var re2 = new RegExp(src, 'g');
+    while ((mm = re2.exec(piece))) {
+      out += escHtml(piece.slice(last, mm.index)) + '<mark class="qhit">' + escHtml(mm[0]) + '</mark>';
+      last = mm.index + mm[0].length;
+      if (!mm[0].length) re2.lastIndex++;
+    }
+    out += escHtml(piece.slice(last));
+    return { html: (a > 0 ? '… ' : '') + out + (b < plain.length ? ' …' : ''), count: count };
+  }
+
+  /* טווח המקטעים של הדף/הסימן הנבחר: מהערך בתוכן העניינים עד הערך הבא באותה רמה (או גבוהה ממנה) */
+  async function getPageRange(tab) {
+    var toc = await getTabToc(tab);
+    var entry = tab.pageEntry;
+    if (!entry && tab.kind === 'sa' && tab.siman && toc) {
+      var m = findSaMatch(toc, tab.siman, null);
+      if (m) entry = m.entry;
+    }
+    if (!entry) entry = tab.entryRef;
+    if (!entry || typeof entry.index !== 'number') return null;
+    var start = entry.index, lv = entry.level || 1, end = null;
+    (toc || []).forEach(function (e) {
+      if (typeof e.index === 'number' && e.index > start && (e.level || 1) <= lv && (end === null || e.index < end)) end = e.index;
+    });
+    end = end === null ? start + PAGE_CAP - 1 : Math.min(end - 1, start + PAGE_CAP - 1);
+    return { from: start, to: end };
+  }
+
+  /* קריאת מקטעים לחיפוש: מספר קריאות מקבילות מוגבל, עם ניסיונות חוזרים —
+     כדי שעומס (הרבה ספרים פתוחים) לא ייחשב בטעות ככישלון בקריאת הספר */
+  var rsSlots = 0, rsWaiters = [];
+  function rsAcquire() {
+    return new Promise(function (res) { if (rsSlots < 6) { rsSlots++; res(); } else rsWaiters.push(res); });
+  }
+  function rsRelease() { var w = rsWaiters.shift(); if (w) w(); else rsSlots--; }
+
+  async function getSectionRetry(bookId, i) {
+    for (var a = 0; a < 3; a++) {
+      var r = null;
+      await rsAcquire();
+      try { r = await Otzaria.call('reader.getSectionTextMap', { bookId: bookId, sectionIndex: i, layer: 'rendered' }); }
+      catch (e) { r = null; }
+      finally { rsRelease(); }
+      var t = r && r.success && r.data ? pickText(r.data) : null;
+      if (t != null) return t;
+      await new Promise(function (res) { setTimeout(res, 200 * (a + 1)); });
+    }
+    try { var f = await rawSecs(bookId, i, i); if (f.length) return f[0].t; } catch (e) {}
+    return null;
+  }
+
+  async function fetchPage(bookId, a, b) {
+    var out = [];
+    for (var i = a; i <= b; i += 12) {
+      var n = Math.min(12, b - i + 1), calls = [];
+      for (var k = 0; k < n; k++) calls.push(getSectionRetry(bookId, i + k));
+      var rs2 = await Promise.all(calls);
+      for (var j = 0; j < rs2.length; j++) {
+        if (rs2[j] == null) return out;      // סוף הספר (או כשל מתמשך)
+        out.push({ i: i + j, t: rs2[j] });
+      }
+    }
+    return out;
+  }
+
+  async function loadPage(tab, range) {
+    if (tab.page && tab.page.from === range.from && tab.page.to === range.to) return tab.page;
+    var out = await fetchPage(tab.bookId, range.from, range.to);
+    var page = { from: range.from, to: range.to, secs: out.map(function (s) { return { i: s.i, p: plainOf(s.t) }; }), failed: !out.length };
+    if (!page.failed) tab.page = page;
+    return page;
+  }
+
+  function rsPanel() { return $('rsPanel'); }
+
+  function countOcc(plain, src) {
+    var re = new RegExp(src, 'g'), n = 0, m;
+    while ((m = re.exec(plain))) { n++; if (!m[0].length) re.lastIndex++; }
+    return n;
+  }
+
+  /* מונה ומצב החצים */
+  function updateCounter(busy) {
+    var cnt = $('rsCount'), has = !!$('rsInput').value.trim();
+    $('rsearch').classList.toggle('scope-all', rs.scope === 'all');
+    cnt.classList.remove('none');
+    if (rs.scope !== 'current' || !has) { cnt.textContent = ''; }
+    else if (busy) { cnt.textContent = '…'; }
+    else if (!rs.occ.length) { cnt.textContent = 'אין תוצאות'; cnt.classList.add('none'); }
+    else { cnt.textContent = (rs.pos + 1) + '/' + rs.occ.length; }
+    var can = rs.scope === 'current' && has && !busy && rs.occ.length > 0;
+    $('rsPrev').disabled = !can; $('rsNext').disabled = !can;
+  }
+
+  /* מסמן את ההופעה הנוכחית בתוך הטקסט (ואם צריך גולל אליה) */
+  function applyCurMark(tab, scroll) {
+    Array.prototype.forEach.call(document.querySelectorAll('mark.qhit.cur'), function (m) { m.classList.remove('cur'); });
+    if (!rs.cur || rs.cur.tab !== tab || !tab.mark) return;
+    var sec = $('readerContent').querySelector('.sec[data-i="' + rs.cur.i + '"]');
+    if (!sec) return;
+    var ms = sec.querySelectorAll('mark.qhit');
+    var m = ms.length ? ms[Math.min(rs.cur.k, ms.length - 1)] : sec;
+    if (ms.length) m.classList.add('cur');
+    if (scroll) m.scrollIntoView({ block: 'center' });
+  }
+
+  function gotoOcc(pos) {
+    var len = rs.occ.length, tab = rs.tab;
+    if (!len || !tab || curTab() !== tab) return;
+    pos = ((pos % len) + len) % len;
+    rs.pos = pos;
+    var o = rs.occ[pos];
+    rs.cur = { tab: tab, i: o.i, k: o.k };
+    updateCounter();
+    var box = $('secs');
+    if (tab.loaded && !tab.error && box && box.querySelector('.sec[data-i="' + o.i + '"]')) {
+      applyCurMark(tab, true);
+    } else {
+      // המקטע עוד לא נטען: טוענים מחדש סביבו
+      rs.wantScroll = true;
+      tab.error = false;
+      tab.first = Math.max(0, o.i - 8); tab.last = o.i + 25;
+      tab.secs = []; tab.loaded = false; tab.loading = false; tab.busy = false;
+      tab.atStart = false; tab.atEnd = false; tab.scroll = null; tab.gen++;
+      renderActiveTabContent();
+    }
+  }
+
+  function closeResults(clearMarks) {
+    rs.open = false; rs.gen++;
+    rsPanel().hidden = true;
+    rsPanel().innerHTML = '';
+    if (clearMarks) {
+      rs.last = null; rs.visited = null;
+      var had = false;
+      state.tabs.forEach(function (t) { if (t.mark) { t.mark = null; had = true; } });
+      rs.occ = []; rs.pos = -1; rs.cur = null; rs.tab = null;
+      updateCounter();
+      var tab = curTab();
+      if (had && tab && tab.loaded && !tab.error && document.body.classList.contains('reading')) { renderActiveTabContent(); positionTab(tab); }
+    }
+    updateResultsStrip();
+  }
+
+  /* פס "חזרה לתוצאות": מוצג כשיש רשימת תוצאות שנסגרה בגלל כניסה לספר */
+  function updateResultsStrip() {
+    var show = !!rs.last && rsPanel().hidden && rs.scope === 'all' && document.body.classList.contains('reading');
+    $('resultsStrip').hidden = !show;
+    if (show) $('stripSum').textContent = rs.last.sum;
+  }
+
+  /* יוצא מרשימת התוצאות (בלי למחוק אותה) כדי להציג לשונית */
+  function leaveResults() {
+    if (rs.last && !rsPanel().hidden) { rs.lastScroll = rsPanel().scrollTop; closeResults(false); }
+  }
+
+  function backToResults() {
+    if (!rs.last) return;
+    var L = rs.last, panel = rsPanel();
+    rs.gen++; rs.open = true;
+    panel.hidden = false;
+    renderResults(L.results, L.skipped, L.src);
+    panel.scrollTop = rs.lastScroll || 0;
+    updateResultsStrip();
+  }
+  $('backToResultsBtn').addEventListener('click', backToResults);
+
+  function resetReaderSearch() {
+    clearTimeout(rs.timer);
+    $('rsInput').value = '';
+    $('rsFilter').classList.remove('has-text');
+    closeResults(true);
+    var saWord = state.parsed && state.parsed.kind === 'sa' ? 'בסימן' : 'בדף';
+    $('rsInput').placeholder = 'חיפוש ' + saWord + ' הנבחר';
+  }
+
+  function setScope(sc, persist) {
+    rs.scope = sc === 'all' ? 'all' : 'current';
+    Array.prototype.forEach.call(document.querySelectorAll('#rsScope button'), function (b) {
+      var on = b.getAttribute('data-scope') === rs.scope;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    updateCounter();
+    if (persist) Otzaria.call('storage.set', { key: 'searchScope', value: rs.scope }).catch(function () {});
+  }
+
+  async function runReaderSearch() {
+    clearTimeout(rs.timer); rs.pending = false;
+    var src = rsPattern($('rsInput').value);
+    if (!src) { closeResults(true); return; }
+    var gen = ++rs.gen;
+    rs.last = null; rs.visited = null;
+    state.tabs.forEach(function (t) { t.mark = null; });
+    if (rs.scope === 'current') await runCurrentSearch(gen, src);
+    else await runAllSearch(gen, src);
+  }
+
+  /* בספר הנוכחי: הדגשה בתוך הטקסט + חיצים לתוצאה הקודמת/הבאה */
+  async function runCurrentSearch(gen, src) {
+    var tab = curTab();
+    rsPanel().hidden = true; rs.open = false;
+    rs.occ = []; rs.pos = -1; rs.cur = null; rs.tab = null;
+    if (!tab) { updateCounter(); return; }
+    updateCounter(true);
+    var range = null, page = null;
+    try {
+      range = await getPageRange(tab);
+      if (range) page = await loadPage(tab, range);
+    } catch (e) {}
+    if (gen !== rs.gen) return;
+    if (!range || !page || page.failed) { updateCounter(); return; }
+    var occ = [];
+    page.secs.forEach(function (sc) {
+      var n = countOcc(sc.p, src);
+      for (var k = 0; k < n && occ.length < 5000; k++) occ.push({ i: sc.i, k: k });
+    });
+    rs.tab = tab; rs.occ = occ;
+    tab.mark = { src: src, from: range.from, to: range.to };
+    if (tab.loaded && !tab.error) { renderActiveTabContent(); positionTab(tab); }
+    if (occ.length) gotoOcc(0); else updateCounter();
+  }
+
+  /* בכל הספרים הפתוחים: רשימת תוצאות מקובצת לפי ספר */
+  async function runAllSearch(gen, src) {
+    var panel = rsPanel();
+    var tabs = state.tabs.slice();
+    if (!tabs.length) return;
+    rs.occ = []; rs.pos = -1; rs.cur = null; rs.tab = null;
+    updateCounter();
+    rs.open = true;
+    panel.hidden = false;
+    var done = 0;
+    function showProgress() {
+      panel.innerHTML = '';
+      panel.appendChild(el('div', { class: 'loading-state' }, [el('span', { class: 'spinner-sm' }), tabs.length > 1 ? 'מחפש... ' + done + ' מתוך ' + tabs.length + ' ספרים' : 'מחפש...']));
+    }
+    showProgress();
+
+    var results = [], skipped = [], queue = tabs.slice();
+    async function worker() {
+      while (queue.length) {
+        var tab = queue.shift();
+        try {
+          var range = await getPageRange(tab);
+          if (!range) { skipped.push({ tab: tab, why: 'לא נמצא מיקום לדף בספר' }); }
+          else {
+            var page = await loadPage(tab, range);
+            if (page.failed) skipped.push({ tab: tab, why: 'לא ניתן לקרוא את הספר' });
+            else {
+              var matches = [];
+              page.secs.forEach(function (sc) {
+                if (matches.length >= 200) return;
+                var sn = snippetOf(sc.p, src);
+                if (sn) matches.push({ i: sc.i, sn: sn });
+              });
+              results.push({ tab: tab, range: range, matches: matches });
+            }
+          }
+        } catch (e) {
+          skipped.push({ tab: tab, why: 'שגיאה בקריאת הספר' });
+        }
+        done++;
+        if (gen === rs.gen && tabs.length > 1) showProgress();
+      }
+    }
+    await Promise.all([worker(), worker(), worker()]);
+    if (gen !== rs.gen) return;
+
+    results.sort(function (a, b) { return state.tabs.indexOf(a.tab) - state.tabs.indexOf(b.tab); });
+    renderResults(results, skipped, src);
+  }
+
+  function renderResults(results, skipped, src) {
+    var panel = rsPanel();
+    panel.innerHTML = '';
+    var inner = el('div', { class: 'rs-inner' });
+    var total = results.reduce(function (n, r) { return n + r.matches.length; }, 0);
+    var withHits = results.filter(function (r) { return r.matches.length; });
+    rs.last = { results: results, skipped: skipped, src: src, sum: '' };
+    var where = state.parsed && state.parsed.kind === 'sa' ? 'בסימן הנבחר' : 'בדף הנבחר';
+    var sum = total
+      ? total + ' תוצאות ' + where + (withHits.length > 1 ? ' ב-' + withHits.length + ' ספרים' : '')
+      : 'לא נמצאו תוצאות ' + where;
+    rs.last.sum = sum;
+    var closeBtn = el('button', { class: 'icon-btn', title: 'סגור תוצאות', onClick: function () { rs.last = null; closeResults(false); } }, [ico('x')]);
+    inner.appendChild(el('div', { class: 'rs-head' }, [el('div', { class: 'rs-sum' }, [sum]), closeBtn]));
+
+    if (!total) {
+      inner.appendChild(el('div', { class: 'empty-state' }, [
+        el('div', { class: 'big' }, [ico('search')]),
+        el('b', { text: 'אין התאמות' }),
+        el('span', { text: 'נסו מילים אחרות, או בדקו שהספרים הפתוחים מציגים את המקום הרצוי' })
+      ]));
+    }
+
+    withHits.forEach(function (r) {
+      var g = el('div', { class: 'rs-group' });
+      g.appendChild(el('div', { class: 'rs-gtitle' }, [shortTitle(r.tab.title), el('span', { class: 'n', text: String(r.matches.length) })]));
+      r.matches.forEach(function (m) {
+        var item = el('div', { class: 'rs-item' });
+        item.innerHTML = m.sn.html;
+        if (m.sn.count > 1) item.appendChild(el('span', { class: 'more', text: m.sn.count + ' הופעות בפסקה' }));
+        var key = state.tabs.indexOf(r.tab) + ':' + m.i;
+        if (rs.visited === key) item.classList.add('visited');
+        item.addEventListener('click', function () { rs.visited = key; openResult(r.tab, m.i, src, r.range); });
+        g.appendChild(item);
+      });
+      inner.appendChild(g);
+    });
+
+    if (skipped.length) {
+      inner.appendChild(el('div', { class: 'rs-note' }, ['לא נבדקו: ' + skipped.map(function (x) { return shortTitle(x.tab.title) + ' (' + x.why + ')'; }).join(' · ')]));
+    }
+    panel.appendChild(inner);
+    panel.scrollTop = 0;
+    updateResultsStrip();
+  }
+
+  /* קפיצה לתוצאה מרשימת "בכל הספרים": פותח את הלשונית וטוען את הקטע סביב התוצאה, עם סימון המילים */
+  function openResult(tab, secIdx, src, range) {
+    var idx = state.tabs.indexOf(tab);
+    if (idx < 0) return;
+    rs.lastScroll = rsPanel().scrollTop;
+    closeResults();
+    tab.mark = { src: src, from: range.from, to: range.to };
+    tab.hit = secIdx; tab.error = false;
+    tab.first = Math.max(0, secIdx - 8); tab.last = secIdx + 25;
+    tab.secs = []; tab.loaded = false; tab.loading = false; tab.busy = false;
+    tab.atStart = false; tab.atEnd = false; tab.scroll = null; tab.gen++;
+    if (state.activeTabIndex === idx) renderActiveTabContent(); else setActiveTab(idx);
+  }
+
+  /* חיפוש תוך כדי הקלדה, עם השהיה קלה */
+  $('rsInput').addEventListener('input', function () {
+    var v = $('rsInput').value;
+    $('rsFilter').classList.toggle('has-text', !!v);
+    clearTimeout(rs.timer);
+    if (!v.trim()) { rs.pending = false; closeResults(true); return; }
+    rs.pending = true;
+    rs.timer = setTimeout(runReaderSearch, 350);
+  });
+  $('rsInput').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      if (rs.scope === 'current' && rs.occ.length && !rs.pending) gotoOcc(rs.pos + (ev.shiftKey ? -1 : 1));
+      else runReaderSearch();
+    } else if (ev.key === 'Escape') {
+      closeResults(true);
+    }
+  });
+  $('rsNext').addEventListener('click', function () { gotoOcc(rs.pos + 1); });
+  $('rsPrev').addEventListener('click', function () { gotoOcc(rs.pos - 1); });
+  $('rsClear').addEventListener('click', function () {
+    clearTimeout(rs.timer);
+    $('rsInput').value = '';
+    $('rsFilter').classList.remove('has-text');
+    closeResults(true);
+    $('rsInput').focus();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#rsScope button'), function (b) {
+    b.addEventListener('click', function () {
+      var sc = b.getAttribute('data-scope');
+      if (sc === rs.scope) return;
+      closeResults(true);
+      setScope(sc, true);
+      if ($('rsInput').value.trim()) runReaderSearch();
+    });
+  });
+
+
+  /* =========================================================================
+   * 16ג. עין משפט (בגמרא בלבד): רמב"ם / סמ"ג / טור / שולחן ערוך
+   * ========================================================================= */
+
+  var EY_SRC = [
+    { key: 'rambam', label: 'רמב"ם', test: function (t) { return /^משנה תורה/.test(t) || t === 'רמבם'; } },
+    { key: 'semag', label: 'סמ"ג', test: function (t) { return /מצוות גדול/.test(t) || t === 'סמג'; } },
+    { key: 'tur', label: 'טור', test: function (t) { return /^(טור|ארבעה טורים)/.test(t); } },
+    { key: 'sa', label: 'שולחן ערוך', test: function (t) { return /^שולחן ערוך/.test(t); } }
+  ];
+  /* "הכל": כל ארבעת המקורות משולבים באותם כרטיסים (לפי סדר הרשימה) */
+  EY_SRC.push({ key: 'all', label: 'הכל', test: function (t) { return EY_SRC.slice(0, 4).some(function (x) { return x.test(t); }); } });
+  function srcIdxOf(title) {
+    var t = normalizeForMatch(title || '');
+    for (var i = 0; i < 4; i++) if (EY_SRC[i].test(t)) return i;
+    return 99;
+  }
+  var ey = { open: false, key: null, gem: null, gemKey: null, links: null, tab: null, pick: null, comm: null, tocs: {}, ids: {}, gen: 0, selGen: 0 };
+
+  function curTab() { return ey.open ? ey.tab : state.tabs[state.activeTabIndex]; }
+  /* המקור בפועל של הספר הפתוח: במצב "הכל" נקבע לפי שם הספר */
+  function effSrc() {
+    if (ey.key !== 'all') return eySrc();
+    var i = ey.tab ? srcIdxOf(ey.tab.title) : 99;
+    return i < 4 ? EY_SRC[i] : null;
+  }
+  function eySrc() { return EY_SRC.filter(function (x) { return x.key === ey.key; })[0]; }
+  function hasOn(t) { return (' ' + t + ' ').indexOf(' על ') >= 0; }
+
+  /* ---- קישורים: ה-API נבדק בזמן ריצה (המתאם זוכר את הקריאה שעובדת) ---- */
+  var LK = { failed: false, errs: [] };
+  function lkNorm(l) {
+    return {
+      toBookId: l.targetTitle, toTitle: String(l.targetTitle || ''),
+      toIndex: typeof l.targetLine === 'number' ? l.targetLine : undefined,
+      heRef: String(l.targetHeRef || ''),
+      type: l.isCommentary ? 'COMMENTARY' : 'OTHER', raw: l
+    };
+  }
+  async function linksOf(bookId, idx) {
+    if (LK.failed) throw new Error('no-links-api');
+    try {
+      var r = await Otzaria.call('library.getLinks', { bookId: bookId, startLine: idx, endLine: idx });
+      if (r && r.success) return ((r.data && r.data.links) || []).map(lkNorm);
+      LK.errs.push('library.getLinks: ' + ((r && r.error && r.error.message) || 'תשובה לא צפויה'));
+    } catch (e) { LK.errs.push('library.getLinks: ' + (e && e.message || e)); }
+    LK.failed = true;
+    throw new Error('no-links-api');
+  }
+  function diagNode() {
+    var txt = LK.errs.slice(0, 12).join('\n');
+    var copy = el('button', { class: 'btn-text', text: 'העתק' });
+    copy.addEventListener('click', function () { try { navigator.clipboard.writeText(txt); copy.textContent = 'הועתק ✓'; } catch (e) {} });
+    return el('div', { class: 'eyn-diag' }, ['הטעינה של הקישורים נכשלה. אפשר להעתיק את הפירוט ולשלוח אותו למפתח:', el('pre', { text: txt }), copy]);
+  }
+
+  /* ---- תוכן עניינים, מזהי ספרים ותוויות מיקום ---- */
+  function tocOf(bookId) {
+    if (!ey.tocs[bookId]) {
+      ey.tocs[bookId] = Otzaria.call('library.getBookToc', { bookId: bookId }).then(function (r) { return r.success ? r.data : null; }).catch(function () { return null; });
+    }
+    return ey.tocs[bookId];
+  }
+  async function idOfTitle(title) {
+    var k = normalizeForMatch(title);
+    if (ey.ids[k] === undefined) {
+      try {
+        var r = await Otzaria.call('library.findBooks', { query: title, limit: 10 });
+        var b = r.success ? (r.data || []).filter(function (x) { return normalizeForMatch(x.title) === k; })[0] : null;
+        ey.ids[k] = b ? b.bookId : null;
+      } catch (e) { ey.ids[k] = null; }
+    }
+    return ey.ids[k];
+  }
+  function tocLabel(toc, idx) {
+    if (!toc || typeof idx !== 'number') return '';
+    var j = -1;
+    toc.forEach(function (e, n) { if (typeof e.index === 'number' && e.index <= idx && (j < 0 || e.index >= toc[j].index)) j = n; });
+    if (j < 0) return '';
+    var clean = function (e) { return String(e.text || '').replace(/<[^>]*>/g, '').trim(); };
+    var parts = [clean(toc[j])], lv = toc[j].level || 1;
+    for (var k = j - 1; k >= 0 && lv > 1; k--) { if ((toc[k].level || 1) < lv) { parts.unshift(clean(toc[k])); lv = toc[k].level || 1; } }
+    return parts.slice(-2).join(' › ');
+  }
+  function tocParts(toc, idx, title) {
+    if (!toc || typeof idx !== 'number') return [];
+    var j = -1;
+    toc.forEach(function (e, n) { if (typeof e.index === 'number' && e.index <= idx && (j < 0 || e.index >= toc[j].index)) j = n; });
+    if (j < 0) return [];
+    var clean = function (e) { return String(e.text || '').replace(/<[^>]*>/g, '').trim(); };
+    var parts = [clean(toc[j])], lv = toc[j].level || 1;
+    for (var k = j - 1; k >= 0 && lv > 1; k--) { if ((toc[k].level || 1) < lv) { parts.unshift(clean(toc[k])); lv = toc[k].level || 1; } }
+    var tn = normalizeForMatch(title || '');
+    parts = parts.filter(function (p) { return p && normalizeForMatch(p) !== tn; });
+    while (parts.length > 1 && /^(הלכה|סעיף|סק|סעיף קטן)(\s|$)/.test(normalizeForMatch(parts[parts.length - 1]))) parts.pop();
+    if (parts.length > 1 && /^ספר\s/.test(parts[0])) parts.shift();
+    return parts.slice(-3);
+  }
+  var subGen = 0;
+  async function eyUpdateSub() {
+    var tab = ey.tab, g = ++subGen;
+    if (!tab) return;
+    var src = effSrc(), head = src && (src.key === 'rambam' || src.key === 'semag') ? src.label : tab.title;
+    var toc = await tocOf(tab.bookId);
+    if (g !== subGen || ey.tab !== tab) return;
+    var parts = tocParts(toc, ey.pick, tab.title);
+    if (src && (src.key === 'rambam' || src.key === 'semag') && !parts.some(function (p) { return /הלכות/.test(p); })) {
+      var hb = null;   // הכותרת "הלכות ..." לא באבות של הפרק בתוכן העניינים: מחפשים אותה ישירות, ואם אין, בהפניה של הקישור
+      (toc || []).forEach(function (e) {
+        var tx = String(e.text || '').replace(/<[^>]*>/g, '').trim();
+        if (typeof e.index === 'number' && e.index <= ey.pick && /^הלכות\s/.test(tx) && (!hb || e.index >= hb.index)) hb = { index: e.index, text: tx };
+      });
+      if (hb) parts.unshift(hb.text);
+      else {
+        var hm = String(tab.heRef || '').match(/הלכות[^,]*/);
+        if (hm) parts.unshift(hm[0].trim());
+      }
+    }
+    $('appSubtitle').textContent = head + (parts.length ? ' ' + parts.join(', ') : '');
+  }
+  function rangeOf(toc, entry) {
+    var start = entry.index, lv = entry.level || 1, end = null;
+    (toc || []).forEach(function (e) {
+      if (typeof e.index === 'number' && e.index > start && (e.level || 1) <= lv && (end === null || e.index < end)) end = e.index;
+    });
+    return { from: start, to: end === null ? start + 39 : Math.min(end - 1, start + 79) };
+  }
+
+  /* ---- טעינת דף הגמרא והקישורים שלו ---- */
+  async function eyGem() {
+    var p = state.parsed, key = p.tractate + '|' + p.daf + '|' + p.amud;
+    if (ey.gem && ey.gemKey === key) return ey.gem;
+    var wanted = normalizeForMatch(p.tractate);
+    var pool = state.linkCandidates || [];
+    var base = pool.filter(function (b) { return normalizeForMatch(b.title) === wanted; })[0];
+    if (!base) {
+      var id = await idOfTitle(p.tractate);
+      if (id) base = { bookId: id, title: p.tractate };
+    }
+    if (!base) throw new Error('לא נמצא ספר הגמרא של מסכת ' + p.tractate);
+    var toc = await tocOf(base.bookId);
+    var m = toc ? findTocMatch(toc, p.daf, p.amud) : null;
+    if (!m || typeof m.entry.index !== 'number') throw new Error('לא אותר הדף בתוכן העניינים של הגמרא');
+    var range = rangeOf(toc, m.entry);
+    var secs = await fetchPage(base.bookId, range.from, range.to);
+    if (!secs.length) throw new Error('לא ניתן לקרוא את טקסט הגמרא');
+    ey.gem = { bookId: base.bookId, title: base.title, range: range, secs: secs };
+    ey.gemKey = key; ey.links = null;
+    return ey.gem;
+  }
+  async function eyGemLinks(g) {
+    if (ey.links) return ey.links;
+    var map = {}, q = g.secs.map(function (s) { return s.i; });
+    async function one(k) { try { map[k] = await linksOf(g.bookId, k); } catch (e) { if (LK.failed) throw e; map[k] = []; } }
+    await one(q.shift());                       // הראשון לבד: כאן נקבעת הקריאה שעובדת
+    async function w() { while (q.length) await one(q.shift()); }
+    await Promise.all([w(), w(), w(), w()]);
+    ey.links = map;
+    return map;
+  }
+
+  /* ---- בניית הכרטיסים ---- */
+  async function eySelect(key) {
+    ey.key = key; ey.tab = null; ey.pick = null; ey.comm = null;
+    var my = ++ey.selGen;
+    closeComm();
+    Array.prototype.forEach.call($('eynSw').children, function (b) { b.classList.toggle('on', b.getAttribute('data-k') === key); });
+    var src = eySrc(), list = $('eynList');
+    $('eynMenuTitle').textContent = 'עין משפט · ' + src.label;
+    list.innerHTML = '';
+    list.appendChild(el('div', { class: 'loading-state' }, [el('span', { class: 'spinner-sm' }), 'טוען קישורים...']));
+    renderActiveTabContent(); updateFab(); updateHeaderTitles(); updateIyunBtn();
+    var cards = [];
+    try {
+      var g = await eyGem(), links = await eyGemLinks(g);
+      if (my !== ey.selGen) return;
+      for (var n = 0; n < g.secs.length; n++) {
+        var s = g.secs[n], seen = {}, ls = [];
+        for (var m = 0; m < (links[s.i] || []).length; m++) {
+          var l = links[s.i][m];
+          if (l.type === 'COMMENTARY' || !src.test(normalizeForMatch(l.toTitle)) || hasOn(normalizeForMatch(l.toTitle)) || typeof l.toIndex !== 'number') continue;
+          var sk = l.toTitle + ':' + l.toIndex;
+          if (seen[sk]) continue;
+          seen[sk] = 1;
+          var lab = l.heRef;
+          if (!lab) lab = tocLabel(await tocOf(l.toBookId), l.toIndex);
+          ls.push({ toBookId: l.toBookId, toTitle: l.toTitle, toIndex: l.toIndex, label: lab, raw: l.raw });
+        }
+        if (my !== ey.selGen) return;
+        if (key === 'all') ls.sort(function (a, b) { return srcIdxOf(a.toTitle) - srcIdxOf(b.toTitle); });
+        if (ls.length) cards.push({ i: s.i, t: s.t, links: ls });
+      }
+    } catch (e) {
+      if (my !== ey.selGen) return;
+      list.innerHTML = '';
+      if (LK.failed) list.appendChild(diagNode());
+      else list.appendChild(el('div', { class: 'eyn-hint' }, [e && e.message && e.message !== 'no-links-api' ? e.message : 'שגיאה בטעינת הקישורים']));
+      return;
+    }
+    list.innerHTML = '';
+    if (!cards.length) {
+      list.appendChild(el('div', { class: 'eyn-hint' }, ['לא נמצאו קישורים ל' + src.label + ' בדף זה']));
+      return;
+    }
+    cards.forEach(function (c) {
+      var plain = plainOf(c.t);
+      var gt = el('div', { class: 'gtxt' }); gt.dataset.raw = plain.length > 260 ? plain.slice(0, 260) + '…' : plain; gt.textContent = stripN(gt.dataset.raw);
+      var card = el('div', { class: 'eyn-card' }, [gt]);
+      c.links.forEach(function (l) {
+        var rowTxt = l.label ? l.label : l.toTitle;
+        if (key === 'all') { var sl = EY_SRC[srcIdxOf(l.toTitle)]; if (sl && sl.key !== 'all' && rowTxt.replace(/["״']/g, '').indexOf(sl.label.replace(/["״']/g, '')) < 0 && normalizeForMatch(rowTxt).indexOf(normalizeForMatch(l.toTitle)) < 0) rowTxt = sl.label + ' · ' + rowTxt; }
+        var row = el('div', { class: 'eyn-link', title: 'פתח ' + l.toTitle }, [ico('book'), el('span', { text: rowTxt })]);
+        row.addEventListener('click', function (ev) { ev.stopPropagation(); eyOpen(l, card); });
+        card.appendChild(row);
+      });
+      card.addEventListener('click', function () { eyOpen(c.links[0], card); });
+      list.appendChild(card);
+    });
+  }
+
+  /* ---- פתיחת מקור בקורא הרגיל (בלי לשוניות) ---- */
+  async function eyOpen(link, card) {
+    var rid = await idOfTitle(link.toTitle);
+    var tab = makeTab({ bookId: rid != null ? rid : link.toBookId, title: link.toTitle, tocEntry: { index: link.toIndex, text: link.label || link.toTitle }, exact: true, toc: null, openRef: null });
+    tab.kind = null; tab.siman = null; tab.heRef = link.label || '';
+    ey.tab = tab; ey.pick = link.toIndex; ey.comm = null; ey.gen++;
+    Array.prototype.forEach.call(document.querySelectorAll('.eyn-card.cur'), function (n) { n.classList.remove('cur'); });
+    if (card) card.classList.add('cur');
+    closeComm();
+    renderActiveTabContent(); updateFab(); updateHeaderTitles(); updateIyunBtn();
+  }
+
+  function updateFab() {
+    var src = effSrc();
+    $('eynFab').classList.toggle('show', !!(ey.open && ey.tab && src));
+    $('eynFabLbl').textContent = src ? 'מפרשים על ' + src.label : '';
+  }
+
+  /* ---- חלונית מפרשים על הקטע הנבחר ---- */
+  function closeComm() {
+    document.body.classList.remove('comm-on');
+    $('eynComm').classList.remove('open');
+  }
+  function openComm() {
+    if (!ey.tab) return;
+    document.body.classList.add('comm-on');
+    $('eynComm').classList.add('open');
+    $('commTitle').textContent = 'מפרשים על ' + shortTitle(ey.tab.title);
+    eyLoadComm();
+  }
+  function isCommLink(l) {
+    if (l.type) return l.type.indexOf('COMMENT') >= 0;
+    return hasOn(normalizeForMatch(l.toTitle));
+  }
+
+  var eyOrderP = null;
+  function eyOrder() {
+    return eyOrderP || (eyOrderP = (async function () {
+      var map = {}, n = 0;
+      try {
+        var r = await Otzaria.call('library.getTree', { includeBooks: true });
+        if (r.success && r.data) {
+          var walk = function (c) {
+            (c.categories || []).forEach(walk);
+            (c.books || []).forEach(function (b) { var t = b.title || b.name; if (t) { var k = normalizeForMatch(t); if (map[k] === undefined) map[k] = n++; } });
+          };
+          walk(r.data);
+        }
+      } catch (e) {}
+      return map;
+    })());
+  }
+  var RAMBAM_FIRST = ['השגות הראבד', 'מגיד משנה', 'כסף משנה', 'לחם משנה', 'משנה למלך'];
+  function sortComm(groups, order) {
+    var es = effSrc(), rm = !!es && es.key === 'rambam';
+    function rank(g) {
+      var t = normalizeForMatch(g.title);
+      if (rm) for (var i = 0; i < RAMBAM_FIRST.length; i++) if (t.indexOf(RAMBAM_FIRST[i]) === 0) return i;
+      return 100;
+    }
+    groups.forEach(function (g, i) { g._o = i; g._r = rank(g); g._p = order[normalizeForMatch(g.title)]; if (g._p === undefined) g._p = 1e9; });
+    groups.sort(function (a, b) { return a._r - b._r || a._p - b._p || a._o - b._o; });
+  }
+  async function eyLoadComm() {
+    var tab = ey.tab, gen = ++ey.gen, chips = $('commChips'), body = $('commBody');
+    if (!tab) return;
+    chips.innerHTML = '';
+    body.innerHTML = '';
+    body.appendChild(el('div', { class: 'loading-state' }, [el('span', { class: 'spinner-sm' }), 'טוען מפרשים...']));
+    var ls;
+    try { ls = await linksOf(tab.bookId, ey.pick); }
+    catch (e) { if (gen !== ey.gen) return; body.innerHTML = ''; body.appendChild(LK.failed ? diagNode() : el('div', { class: 'eyn-hint' }, ['שגיאה בטעינת המפרשים'])); return; }
+    if (gen !== ey.gen) return;
+    var groups = [], by = {};
+    ls.filter(isCommLink).forEach(function (l) {
+      var k = l.toBookId != null ? 'i' + l.toBookId : 't' + l.toTitle;
+      if (!by[k]) { by[k] = { id: l.toBookId, title: l.toTitle, raws: [] }; groups.push(by[k]); }
+      by[k].raws.push(l.raw);
+    });
+    sortComm(groups, await eyOrder());
+    if (gen !== ey.gen) return;
+    body.innerHTML = '';
+    if (!groups.length) { body.appendChild(el('div', { class: 'eyn-hint' }, ['אין מפרשים מקושרים לקטע שנבחר'])); return; }
+    ey.comm = { groups: groups, active: -1 };
+    groups.forEach(function (g, n) {
+      var b = el('button', { class: 'chip', title: g.title, text: shortTitle(g.title) });
+      b.addEventListener('click', function () { eyShowComm(n); });
+      chips.appendChild(b);
+    });
+    eyShowComm(0);
+  }
+  async function eyShowComm(n) {
+    var c = ey.comm; if (!c) return;
+    var g = c.groups[n], gen = ey.gen, body = $('commBody');
+    c.active = n;
+    Array.prototype.forEach.call($('commChips').children, function (b, k) { b.classList.toggle('on', k === n); });
+    body.innerHTML = '';
+    body.appendChild(el('div', { class: 'loading-state' }, [el('span', { class: 'spinner-sm' }), 'טוען...']));
+    var texts = [], pick = function (l) { return { targetTitle: l.targetTitle, targetLine: l.targetLine, targetLineEnd: l.targetLineEnd, targetCategoryId: l.targetCategoryId, targetIsUserBook: l.targetIsUserBook }; };
+    var raws = g.raws.slice(0, 50);
+    for (var bt = 0; bt < raws.length; bt++) {
+      if (bt % 25) continue;
+      try {
+        var cr = await Otzaria.call('library.getLinkContent', { links: raws.slice(bt, bt + 25).map(pick) });
+        ((cr.success && cr.data && cr.data.items) || []).forEach(function (it) { if (it && it.content != null && String(it.content).trim()) texts.push(String(it.content)); });
+      } catch (e) {}
+    }
+    if (gen !== ey.gen || ey.comm !== c || c.active !== n) return;
+    body.innerHTML = '';
+    if (!texts.length) { body.appendChild(el('div', { class: 'eyn-hint' }, ['לא ניתן להציג את המפרש כאן'])); return; }
+    texts.forEach(function (t) { var d = el('div', { class: 'csec' }); d.innerHTML = stripN(cleanHtml(t)); body.appendChild(d); });
+  }
+
+  /* ---- כניסה ויציאה ממצב עין משפט ---- */
+  function setEynBtnLabel(open) {
+    var b = $('eynBtn'), t = open ? 'תצוגת פרשנים' : 'עין משפט';
+    b.title = t;
+    var l = b.querySelector('.lbl'); if (l) l.textContent = t;
+  }
+  function eynEnter() {
+    if (!state.parsed || state.parsed.kind === 'sa') return;
+    leaveResults();
+    ey.open = true; ey.tab = null; ey.pick = null; ey.comm = null;
+    document.body.classList.add('eyn');
+    document.body.classList.remove('menu-off', 'comm-on');
+    $('eynBtn').classList.add('on');
+    setEynBtnLabel(true);
+    var sw = $('eynSw');
+    sw.innerHTML = '';
+    EY_SRC.forEach(function (x) {
+      var b = el('button', { type: 'button', 'data-k': x.key, text: x.label });
+      b.addEventListener('click', function () { eySelect(x.key); });
+      sw.appendChild(b);
+    });
+    eySelect('rambam');
+  }
+  function eynExit() {
+    if (!ey.open) return;
+    ey.open = false; ey.tab = null; ey.comm = null; ey.selGen++; ey.gen++;
+    document.body.classList.remove('eyn', 'comm-on', 'menu-off');
+    $('eynComm').classList.remove('open');
+    $('eynBtn').classList.remove('on');
+    setEynBtnLabel(false);
+    updateFab();
+    renderActiveTabContent();
+    var t = curTab();
+    if (t && t.loaded && !t.error) positionTab(t);
+    updateHeaderTitles(); updateIyunBtn();
+    if (!state.tabs.length) backToSearch();
+  }
+  $('eynBtn').addEventListener('click', function () { if (ey.open) eynExit(); else eynEnter(); });
+  $('eynOpenBtn').addEventListener('click', function () {
+    if (!state.parsed || state.parsed.kind === 'sa') return;
+    eynExit();
+    state.tabs = []; state.activeTabIndex = -1;
+    resetReaderSearch();
+    showReaderView();
+    eynEnter();
+  });
+  $('eynFab').addEventListener('click', openComm);
+  $('commClose').addEventListener('click', closeComm);
+  $('eynMenuClose').addEventListener('click', function () { document.body.classList.add('menu-off'); });
+  $('eynMenuOpen').addEventListener('click', function () { document.body.classList.remove('menu-off'); });
+
+  /* בחירת קטע בגוף המקור: קו מימין לקטע, והמפרשים מתעדכנים אם החלונית פתוחה */
+  $('readerContent').addEventListener('click', function (ev) {
+    if (!ey.open || !ey.tab) return;
+    var sec = ev.target.closest && ev.target.closest('.sec');
+    if (!sec) return;
+    var sel = window.getSelection && window.getSelection().toString();
+    if (sel) return;
+    var i = parseInt(sec.getAttribute('data-i'), 10);
+    if (isNaN(i) || i === ey.pick) return;
+    ey.pick = i;
+    Array.prototype.forEach.call(document.querySelectorAll('#secs .sec.pick,#secs .sec.hit'), function (n) { n.classList.remove('pick', 'hit'); });
+    sec.classList.add('pick');
+    if (document.body.classList.contains('comm-on')) eyLoadComm();
+    eyUpdateSub();
+  });
+
+  /* =========================================================================
+   * 17. אתחול התוסף
+   * ========================================================================= */
+
+  renderResultsList();
+
+  Otzaria.on('plugin.boot', async function (payload) {
+    if (payload && payload.theme) applyTheme(payload.theme);
+
+    try {
+      var savedFontSize = await Otzaria.call('storage.get', { key: 'readerFontSize' });
+      if (savedFontSize && savedFontSize.success && typeof savedFontSize.data === 'number') {
+        state.readerFontSize = savedFontSize.data;
+        state.readerFontSizeSetByUser = true;
+        applyReaderFontSize();
+      }
+    } catch (e) {}
+
+    try {
+      var savedRc = await Otzaria.call('storage.get', { key: 'recents' });
+      if (savedRc && savedRc.success && Array.isArray(savedRc.data)) { state.recents = savedRc.data.filter(function (x) { return x && x.q && x.label; }).slice(0, 8); renderRecents(); }
+      var savedNikud = await Otzaria.call('storage.get', { key: 'showNikud' });
+      if (savedNikud && savedNikud.success && savedNikud.data === false) { state.nikud = false; refreshNikud(); }
+      var savedSettings = await Otzaria.call('storage.get', { key: 'settings' });
+      if (savedSettings && savedSettings.success && typeof savedSettings.data === 'string') {
+        var parsed = JSON.parse(savedSettings.data);
+        if (parsed && typeof parsed.hideNotFound === 'boolean') {
+          state.settings.hideNotFound = parsed.hideNotFound;
+        }
+        if (parsed && typeof parsed.selectAllDefault === 'boolean') {
+          state.settings.selectAllDefault = parsed.selectAllDefault;
+        }
+        if (parsed && typeof parsed.hideLinked === 'boolean') {
+          state.settings.hideLinked = parsed.hideLinked;
+        }
+      }
+    } catch (e) {}
+
+    try {
+      var savedScope = await Otzaria.call('storage.get', { key: 'searchScope' });
+      if (savedScope && savedScope.success && (savedScope.data === 'all' || savedScope.data === 'current')) setScope(savedScope.data, false);
+    } catch (e) {}
+
+    try {
+      var savedSel = await Otzaria.call('storage.get', { key: 'savedSelections' });
+      if (savedSel && savedSel.success && typeof savedSel.data === 'string') {
+        state.savedSelections = JSON.parse(savedSel.data) || {};
+      }
+    } catch (e) {}
+
+    try {
+      var lastQuery = await Otzaria.call('storage.get', { key: 'lastQuery' });
+      if (lastQuery && lastQuery.success && typeof lastQuery.data === 'string') {
+        $('queryInput').value = lastQuery.data;
+        renderParseFeedback();
+      }
+    } catch (e) {}
+
+    $('queryInput').focus();
+  });
+
+  Otzaria.on('theme.changed', applyTheme);
+
+  $('queryInput').addEventListener('change', function () {
+    Otzaria.call('storage.set', { key: 'lastQuery', value: $('queryInput').value }).catch(function(){});
+  });
+
+})();
+</script>
+<script>
+(function () {
+  var promo = document.getElementById('promo');
+  var tile = document.getElementById('promoTile');
+  var cta = document.getElementById('promoCta');
+  var mail = document.getElementById('promoMail');
+  var copyBtn = document.getElementById('promoCopy');
+  var EMAIL = 's8529729@gmail.com';
+  if (!promo || !tile) return;
+  function hideMail() { mail.classList.remove('show'); copyBtn.textContent = '\u05d4\u05e2\u05ea\u05e7'; }
+  function setOpen(v) { promo.classList.toggle('open', v); tile.setAttribute('aria-expanded', v ? 'true' : 'false'); if (!v) hideMail(); }
+  promo.addEventListener('mouseleave', function () { if (!promo.classList.contains('open')) hideMail(); });
+  tile.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!promo.classList.contains('open')); });
+  document.addEventListener('mousedown', function (e) { if (!promo.contains(e.target)) setOpen(false); });
+  document.addEventListener('touchstart', function (e) { if (!promo.contains(e.target)) setOpen(false); }, { passive: true });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  window.addEventListener('blur', function () { setOpen(false); });
+  function contact(e) { if (e) e.preventDefault(); mail.classList.add('show'); }
+  function copyMail() {
+    var ok = function () { copyBtn.textContent = '\u05d4\u05d5\u05e2\u05ea\u05e7 \u2713'; setTimeout(function () { copyBtn.textContent = '\u05d4\u05e2\u05ea\u05e7'; }, 1800); };
+    var legacy = function () {
+      try {
+        var r = document.createRange(); r.selectNodeContents(document.getElementById('promoAddr'));
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        if (document.execCommand('copy')) ok();
+      } catch (err) {}
+    };
+    try { navigator.clipboard.writeText(EMAIL).then(ok, legacy); } catch (err) { legacy(); }
+  }
+  copyBtn.addEventListener('click', copyMail);
+  // keep out of the way: hidden while reading, lifted above the bottom action bar
+  var readerView = document.getElementById('readerView');
+  var searchView = document.getElementById('searchView');
+  var actionBar = document.getElementById('actionBar');
+  function placePromo() {
+    var reading = readerView && readerView.classList.contains('active');
+    promo.classList.toggle('away', !!reading);
+    if (reading) { setOpen(false); return; }
+    var bottom = 16;
+    if (actionBar && !(searchView && searchView.classList.contains('hidden'))) {
+      var r = actionBar.getBoundingClientRect();
+      if (r.height > 0) bottom = Math.max(16, Math.round(window.innerHeight - r.top) + 12);
+    }
+    promo.style.bottom = bottom + 'px';
+  }
+  try {
+    var mo = new MutationObserver(placePromo);
+    [readerView, searchView].forEach(function (el) { if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'] }); });
+    if (actionBar) mo.observe(actionBar, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
+    if (window.ResizeObserver && actionBar) new ResizeObserver(placePromo).observe(actionBar);
+  } catch (err) {}
+  window.addEventListener('resize', placePromo);
+  placePromo();
+  cta.addEventListener('click', contact);
+  cta.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') contact(e); });
+})();
+</script>
+</body>
+</html>
